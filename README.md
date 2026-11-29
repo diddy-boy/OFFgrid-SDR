@@ -32,7 +32,6 @@ If anyone can record a 60 second IQ data of a DRM+ and post, I could then code f
   - it puts narrow FM exactly on its channel.
 - **The Signal Monitor** tells fast Morse from PSK, even through a narrow CW filter.
 - **And more:** the frame rates (FPS, WF) stay on screen on laptop-sized windows, and the diagnostics keep the lines that matter.
-- **The self-test** checks all of the above, and switches the radio off at the end.
 
 The full list is in the app's help panel (**?**).
 
