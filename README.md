@@ -11,6 +11,7 @@ OFFgrid-SDR is a software-defined radio receiver that runs entirely in your web 
 New ways to listen, a radio that fits where you are, and a smarter AUTO.
 
 - **DRM+ (DRM in the FM band).** The DRM key now reads DRM+ (robustness mode E) too, switching by itself above 30 MHz: the station's name, settings and services, SlideShow pictures and Journaline pages. Checked against an independent transmitter's signal and an independent receiver (libdrmplus). Sound from DRM+ isn't decoded yet.
+If anyone can record a 60 second IQ data of a DRM+ and post, I could then code for the audio.
 - **AM stereo (C-QUAM).** AM and SAM find an AM stereo station by themselves from its pilot tone, with the ST lamp and Stereo / Mono keys as on FM, and drop back to mono when night-time fading scrambles the stereo.
 - **Weather radio with SAME alerts** (USA and Canada). A **WX** band tab with the seven weather channels, and warnings decoded from their SAME codes: what the alert is, the counties it covers and how long it lasts.
 - **RDS "Also on".** The station's other frequencies, as keys: click one to tune there.
