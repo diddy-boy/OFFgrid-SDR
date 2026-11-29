@@ -2,34 +2,36 @@
 
 **A complete radio receiver in a single file. No installation, no internet, no account: plug in an RTL-SDR stick, open the page, and listen.**
 
-OFFgrid-SDR is a software-defined radio receiver that runs entirely in your web browser from one file, `index.html`. With an RTL-SDR stick and an antenna it receives long, medium and short wave, FM, airband, VHF and UHF, and DAB and DRM digital radio, with dozens of decoders, on almost any computer. It can also use an SDRplay RSP across your network, through SDRplay's SDRconnect.
+OFFgrid-SDR is a software-defined radio receiver that runs entirely in your web browser from one file, `index.html`. With an RTL-SDR stick and an antenna it receives long, medium and short wave, FM, airband, VHF and UHF, DAB, DRM and DRM+ digital radio, AM stereo and the US and Canadian weather radio, with dozens of decoders, on almost any computer. It can also use an SDRplay RSP across your network, through SDRplay's SDRconnect.
 
-![OFFgrid-SDR 3.0 on FM, with RDS and the tuning dial](screenshots/FM.png)
+![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
-## What's new in 3.0
+## What's new in 3.1
 
-A complete redesign: OFFgrid-SDR now looks and works like a field radio.
+New ways to listen, a radio that fits where you are, and a smarter AUTO.
 
-- **A new console layout.** The spectrum and waterfall fill the middle of the window. The mode keys run down a rail on the left. The frequency sits under the screen like a radio's dial. The panels run the full height on the right, so more fits without scrolling.
-- **A field-radio look.** An olive-drab case with keys that press in and stay in when on, an orange Power key with a green lamp, and sharper typefaces.
-- **A tuning dial.** Drag it to tune, click a mark to go there. Your memories show along it as tags: click one to recall it.
-- **Faders** for volume, squelch and gain.
-- **A taller spectrum,** with a grip to share the height with the waterfall.
-- **Laid out for Chromebooks** in laptop, tent and tablet modes, held either way up, and for short laptop windows.
-- **DRM stations with more than one service:** choose between them, as All India Radio's stations carry two programmes and a news service.
-- **More dependable device choice:** your chosen device (an RTL-SDR stick or SDRconnect) first, then the other, at every Power on, with a clear message when neither is there.
-- **SDRconnect improvements:**
-  - DAB cuts out far less.
-  - Lite mode pauses by itself on DAB, DRM, AIS and VDL2.
-  - The stick and the RSP each remember their own gain for each band.
-  - Firefox and Safari can use SDRconnect.
-- **New and fixed:**
-  - CB Brazil (all 80 channels).
-  - FM de-emphasis set from your location (75 µs in the Americas and South Korea).
-  - No more FM stereo flickering on an empty channel.
-  - Memories saved before 2.4 now show and recall the right band.
-  - A decoder that hits an error restarts by itself.
-- **The self-test** can run in a background tab.
+- **DRM+ (DRM in the FM band).** The DRM key now reads DRM+ (robustness mode E) too, switching by itself above 30 MHz: the station's name, settings and services, SlideShow pictures and Journaline pages. Checked against an independent transmitter's signal and an independent receiver (libdrmplus). Sound from DRM+ isn't decoded yet.
+- **AM stereo (C-QUAM).** AM and SAM find an AM stereo station by themselves from its pilot tone, with the ST lamp and Stereo / Mono keys as on FM, and drop back to mono when night-time fading scrambles the stereo.
+- **Weather radio with SAME alerts** (USA and Canada). A **WX** band tab with the seven weather channels, and warnings decoded from their SAME codes: what the alert is, the counties it covers and how long it lasts.
+- **RDS "Also on".** The station's other frequencies, as keys: click one to tune there.
+- **Settings → Location.** Your region, your nearest city (or locator) and your callsign, in one place, with **Detect my location**. It sets the bands for where you are:
+  - the FM band and its de-emphasis (including Brazil and Chile's band, now on their own channels);
+  - medium wave 10 kHz apart in the Americas, 9 kHz elsewhere;
+  - the 6 m and 4 m ham bands;
+  - the WX tab only in the USA and Canada, the DAB tab everywhere but the Americas, and the CB bands for your part of the world.
+- **New bands:**
+  - **UHF CB** (Australia and New Zealand, 80 channels);
+  - **FRS / GMRS** (USA and Canada, 22 channels and the GMRS repeater inputs);
+  - **2200 m** and **1.25 m** (the Americas) ham bands, and **60 m** widened to cover every country's allocation.
+- **SSTV in USB or LSB.** Auto / USB / LSB keys, for SSTV groups that send in the other sideband (thanks to Bear for asking).
+- **Seek stops on the station,** not beside it: on FM at the centre of its signal, in AM on its carrier, one press from a station to the next. Through SDRconnect it waits for the network after each retune, so it doesn't run past strong stations.
+- **A smarter AUTO:**
+  - it knows DRM by its timing as well as its shape, so a fading DRM broadcast is no longer taken for SSB;
+  - it is checked on every mode it can name, with fixes for Hellschreiber, DSC and weather fax;
+  - it puts narrow FM exactly on its channel.
+- **The Signal Monitor** tells fast Morse from PSK, even through a narrow CW filter.
+- **And more:** the frame rates (FPS, WF) stay on screen on laptop-sized windows, and the diagnostics keep the lines that matter.
+- **The self-test** checks all of the above, and switches the radio off at the end.
 
 The full list is in the app's help panel (**?**).
 
@@ -45,7 +47,7 @@ OFFgrid-SDR is **one file**, `index.html`. Everything else here is documentation
 
 If no stick is plugged in, OFFgrid-SDR says so and tells you what to do. If you've also set up an SDRplay RSP (see below), it uses that instead.
 
-**No stick yet?** Open `index.html?demo` for **demo mode**: simulated stations that show off every feature, including FM stereo with RDS, fading shortwave, SSB and Morse, weather fax, RTTY, NAVTEX, DSC, SSTV, PSK, FT8, FT4, WSPR, time stations, ACARS, APRS, AIS, Hellschreiber, a DAB multiplex, three DRM stations (one carrying two programmes and a news service), and the famous "Buzzer". Press **Power on**, then pick a station from the **Demo stations** list.
+**No stick yet?** Open `index.html?demo` for **demo mode**: simulated stations that show off every feature, including FM stereo with RDS (and its other frequencies), fading shortwave, SSB and Morse, AM stereo (C-QUAM), weather fax, RTTY, NAVTEX, DSC, SSTV in USB and LSB, PSK, FT8, FT4, WSPR, time stations, ACARS, APRS, AIS, Hellschreiber, a weather radio station sending SAME alerts, a DAB multiplex, four DRM stations (one carrying two programmes and a news service, one fading by skywave), a DRM+ station in the FM band, and the famous "Buzzer". Press **Power on**, then pick a station from the **Demo stations** list.
 
 **Keeping up to date:** press **Check for updates** in the help panel (**?**). To update, put the new `index.html` in place of the old one. Your settings and memories are kept, though it's worth exporting a backup first (**Settings → Backup**).
 
@@ -104,7 +106,10 @@ The other device stands in only until Power off; your choice never changes by it
   - sound in AAC and xHE-AAC;
   - the station's name, language, text message, SlideShow pictures and **Journaline** news pages;
   - **a choice between a station's services**, as All India Radio's stations carry: up to four, such as two programmes and a news service, remembered for each station.
-- **RDS** on FM: station name, programme type (RBDS types in the Americas), RadioText and clock.
+- **DRM+** (DRM in the VHF bands, the FM band among them): the station's name, settings and services, SlideShow pictures and Journaline pages, with the same DRM key.
+- **AM stereo (C-QUAM)**, found by itself in AM and SAM, back to mono when fading scrambles it.
+- **SAME weather alerts** on the US and Canadian weather radio: the event, the counties, who sent it and how long it lasts, with the 1050 Hz alert tone noted.
+- **RDS** on FM: station name, programme type (RBDS types in the Americas), RadioText and clock, and the station's other frequencies to click and tune to.
 - **Morse (CW)**, 4 to 60 words per minute, and **RTTY**, each finding the speed, shift and mark/space by itself.
 - **NAVTEX** maritime safety messages, and **DSC** ships' calls (distress in red).
 - **FT8 and FT4,** with each station's country, distance and bearing, CQ filtering and sorting, and **deeper decoding** that finds weaker stations hidden under strong ones.
@@ -140,7 +145,10 @@ The other device stands in only until Power off; your choice never changes by it
   - **Retuning goes over the network,** so Seek, Scan and the band survey are slower than with a stick.
   - **DAB on Wi-Fi** can still cut out for a split second now and then, when SDRconnect drops data during a network stall. A cable at both ends is the cure.
   - **SDRconnect 1.0.6 or later** is needed (1.0.10 still reports its API as 1.0.3).
-- **DRM** needs a good signal: about 10 dB for 16-QAM and 16 dB for 64-QAM. Below that, the settings are read but not the name or sound. The few stations using unequal protection or hierarchical modulation aren't decoded yet. **DRM+ (DRM in the FM band) isn't supported yet.**
+- **DRM** needs a good signal: about 10 dB for 16-QAM and 16 dB for 64-QAM. Below that, the settings are read but not the name or sound. The few stations using unequal protection or hierarchical modulation aren't decoded yet.
+- **DRM+** reads the station's name, settings, pictures and news pages, but **not its sound yet**: DRM+ audio hasn't been checked against a real or independent signal. Stations using 16-QAM aren't decoded yet, and short interleaving follows the standard but hasn't been checked against an independent receiver.
+- **AM stereo** is C-QUAM, the system nearly all AM stereo stations used. It has been tested on the demo's stations; reports from real C-QUAM stations are welcome.
+- **SAME alerts** name US counties; Canada's location codes are shown as numbers.
 - **DAB** needs a good signal: about 8 dB for the sound, while the station list comes through down to about 3 dB. An outdoor or loft aerial helps a great deal. Logos and pictures appear only where the multiplex broadcasts them, and other DAB data services aren't shown.
 - **RTL-SDR Blog V4 near 28.8 MHz:** the stick's own 28.8 MHz clock shows as a spike there. On **10 m**, the trial setting *Settings → Device → RTL-SDR Blog V4 on 10 m* tunes the stick just above it, leaving out most of the spike.
 - **The Signal Monitor** watches only what's in the radio's present view (2 MHz with a stick, up to 10 MHz with an RSP). Its clips are kept in memory and lost when the page closes, so save the ones you want to keep.
@@ -176,7 +184,8 @@ OFFgrid-SDR is free. If it's useful to you, you can [**buy me a coffee**](https:
 
 **Thanks** to everyone who has tested OFFgrid-SDR and reported problems, especially:
 - **Venkatesh** in India, whose report led to choosing between a DRM station's services;
-- the Brazilian user who pointed out Brazil's 80-channel CB band.
+- the Brazilian user who pointed out Brazil's 80-channel CB band;
+- **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV.
 
 OFFgrid-SDR is built on the work of others:
 
@@ -190,6 +199,9 @@ OFFgrid-SDR is built on the work of others:
 - [**pl_mpeg**](https://github.com/phoboslab/pl_mpeg) by Dominic Szablewski, whose MP2 decoder (based on kjmp2 by Martin J. Fiedler) plays the original DAB's sound, with three small changes for DAB. MIT License. Its modified source, the changes and the build script are in the `licenses/pl_mpeg` folder.
 - [**welle.io**](https://github.com/AlbrechtL/welle.io) by Albrecht Lohofener and contributors: OFFgrid-SDR's DAB receiver uses its tables, from the DAB standard (ETSI EN 300 401), and follows its methods. GPL 2 or later.
 - [**Dream**](https://github.com/Drm-tools/dream), the open-source DRM receiver by Volker Fischer (Technische Universität Darmstadt) and contributors: OFFgrid-SDR's DRM receiver uses Dream's tables and follows its methods, from the DRM standard (ETSI ES 201 980). GPL 2 or later.
+- [**libdrmplus**](https://github.com/Opendigitalradio/qt-drmplus) by OpenDigitalRadio: OFFgrid-SDR's DRM+ (mode E) receiver uses its pilot and reference tables, and was checked against it as an independent receiver. LGPL 2.1 or later.
+- [**sstv.org.uk**](https://sstv.org.uk/docs/drm/modes/e/), whose published DRM mode E sample, from an independent transmitter, was the signal the DRM+ receiver was checked on.
+- The **SAME** alert format follows the published US rules (47 CFR 11.31) and the National Weather Service's directive. County names are from the **US Census Bureau**'s FIPS codes, as kept in [**kjhealy/fips-codes**](https://github.com/kjhealy/fips-codes).
 - **Fraunhofer IIS**'s reference Journaline decoder (in Dream's source, GPL 2 or later), which OFFgrid-SDR's own Journaline decoder follows.
 - The demo's DRM jingle is an original tune written for OFFgrid-SDR, encoded once with [**FAAC**](https://github.com/knik0/faac)'s DRM encoder, its xHE-AAC and DAB+ versions with libxaac's encoder, and its MP2 version with [FFmpeg](https://ffmpeg.org). None of these encoders is in OFFgrid-SDR: only what they made.
 - [**ft8_lib**](https://github.com/kgoba/ft8_lib) by Kārlis Goba: the FT8 and FT4 tables, error correction, message formats and decoding method that OFFgrid-SDR's decoders follow. MIT License. FT8 and FT4 were created by **Joe Taylor, K1JT**, and **Steve Franke, K9AN** ([WSJT-X](https://wsjt.sourceforge.io)), and taking decoded stations out of the signal to find weaker ones follows WSJT-X's method.
