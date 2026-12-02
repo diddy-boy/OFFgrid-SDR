@@ -5,6 +5,10 @@
 OFFgrid-SDR is a software-defined radio receiver that runs entirely in your web browser from one file, `index.html`. With an RTL-SDR stick and an antenna it receives long, medium and short wave, FM, airband, VHF and UHF, DAB, DRM and DRM+ digital radio, AM stereo and the US and Canadian weather radio, with dozens of decoders, on almost any computer. It can also use an SDRplay RSP across your network, through SDRplay's SDRconnect.
 The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Windows. Even Safari will work in Demo mode or with SDR connect.
 
+**Try it live:** [Open the interactive demo in your browser](https://github.io) (no stick or install required) — or [download `index.html`](https://githubusercontent.com) to run offline with your RTL-SDR.
+
+
+
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
 ## What's new in 3.1
