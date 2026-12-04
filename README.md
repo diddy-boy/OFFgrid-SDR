@@ -10,6 +10,26 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
+## What's new in 3.2
+
+The data lists release: every decoder's results in proper lists, an offline map, and a Ham tab.
+
+- **The data lists.** Every decoder's list now works the same way: click a column heading to sort by it, and click a row to open it and see everything about it. Distances in km or miles (**Settings → Location → Distances**).
+  - **APRS:** by station or all packets, who's heard direct and who through a digipeater, weather stations, telemetry, and each station's track.
+  - **FT8, FT4 and WSPR:** by station, one row a callsign with its country, grid and distance; open it for the whole exchange.
+  - **AIS:** nautical miles and knots, each vessel's flag, when it passes closest to you, and its track; filter by type, or moving only.
+  - **ACARS and VDL2:** by aircraft, with its flight and all its messages. VDL2 shows just the readable messages to start with, and names every frame from one message.
+  - **DSC** calls with distress pinned at the top, and **NAVTEX** messages with repeats folded into one row.
+- **A map, offline.** A **Map** button in the APRS, AIS, ACARS and VDL2 boxes shows them on a map of the whole world, built in, so no internet is needed. It follows new arrivals, and fades out what hasn't been heard for a while.
+- **Where aircraft are.** ACARS and VDL2 read aircraft position reports (including ADS-C), for the list and the map.
+- **A Ham tab.** The ham bands (2200 m to 70 cm) and CB, one click away, opening your last ham band.
+- **The band tabs in two rows:** broadcast listening above (FM, DAB, MW, LW, SW), the radio services below (Ham, WX, Air).
+- **The DAB tab by country:** shown only where DAB is on air or on trial.
+- **Report a problem:** a button in the help panel opens a new issue here on GitHub. The app sends nothing itself.
+- **Fixed:** going back to DAB, Air, WX or Ham returns to where you were last (even after a memory, Seek or AUTO), not to the channel's default.
+
+The full list is in the app's help panel (**?**).
+
 ## What's new in 3.1
 
 New ways to listen, a radio that fits where you are, and a smarter AUTO.
@@ -122,6 +142,7 @@ The other device stands in only until Power off; your choice never changes by it
 - **APRS** positions, weather and messages, and **AIS** ships on both channels at once, each with distance and bearing.
 - **VDL2** aircraft datalink, every channel in view at once, with ACARS messages in full and each aircraft's country.
 - **ACARS** aircraft messages.
+- **Every decoder's results in a list** to sort, filter and open (by station, vessel or aircraft), and **an offline map** for APRS, AIS, ACARS and VDL2, with aircraft positions read from their reports.
 - **SSTV** pictures (Martin, Scottie, PD).
 - **PSK31/63/125** and **Hellschreiber**.
 - **Weather fax** charts, saved as PNG.
@@ -182,6 +203,8 @@ The other device stands in only until Power off; your choice never changes by it
 
 OFFgrid-SDR is free. If it's useful to you, you can [**buy me a coffee**](https://buymeacoffee.com/billynomates1974). ☕
 
+Found a bug, or have an idea? [**Open an issue**](https://github.com/diddy-boy/OFFgrid-SDR/issues/new) (the **Report a problem** button in the app's help panel goes there too).
+
 ---
 
 ## Thanks and credits
@@ -198,6 +221,7 @@ OFFgrid-SDR is built on the work of others:
 - **Google Radio Receiver**, the original Chrome app these libraries grew from.
 - [**Osmocom rtl-sdr**](https://osmocom.org/projects/rtl-sdr), for working out how to use these USB TV sticks as software-defined radios.
 - [**RTL-SDR Blog**](https://www.rtl-sdr.com), for the V4 hardware and their open-source driver work.
+- [**Natural Earth**](https://www.naturalearthdata.com): the map's coastlines and country borders (1:50 million, public domain), simplified and built in so the map works offline.
 - [**FAAD2**](https://github.com/knik0/faad2) by M. Bakker, Nero AG, Ahead Software AG and contributors: the AAC decoder that plays DRM's and DAB+'s sound, built in with its DRM support and one small change so that it also decodes DAB+. GPL 2 or later. Its exact source, the change and the build script are in the `licenses/faad2` folder.
 - [**libxaac**](https://github.com/ittiam-systems/libxaac) by Ittiam Systems, part of the Android Open Source Project: the xHE-AAC decoder for DRM, built in unmodified with OFFgrid-SDR's small wrapper. Apache License 2.0. Its exact source and build script are in the `licenses/libxaac` folder.
 - [**pl_mpeg**](https://github.com/phoboslab/pl_mpeg) by Dominic Szablewski, whose MP2 decoder (based on kjmp2 by Martin J. Fiedler) plays the original DAB's sound, with three small changes for DAB. MIT License. Its modified source, the changes and the build script are in the `licenses/pl_mpeg` folder.
