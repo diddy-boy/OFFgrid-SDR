@@ -30,35 +30,6 @@ The data lists release: every decoder's results in proper lists, an offline map,
 
 The full list is in the app's help panel (**?**).
 
-## What's new in 3.1
-
-New ways to listen, a radio that fits where you are, and a smarter AUTO.
-
-- **DRM+ (DRM in the FM band).** The DRM key now reads DRM+ (robustness mode E) too, switching by itself above 30 MHz: the station's name, settings and services, SlideShow pictures and Journaline pages. Checked against an independent transmitter's signal and an independent receiver (libdrmplus). Sound from DRM+ isn't decoded yet.
-If anyone can record a 60 second IQ data of a DRM+ and post, I could then code for the audio.
-- **AM stereo (C-QUAM).** AM and SAM find an AM stereo station by themselves from its pilot tone, with the ST lamp and Stereo / Mono keys as on FM, and drop back to mono when night-time fading scrambles the stereo.
-- **Weather radio with SAME alerts** (USA and Canada). A **WX** band tab with the seven weather channels, and warnings decoded from their SAME codes: what the alert is, the counties it covers and how long it lasts.
-- **RDS "Also on".** The station's other frequencies, as keys: click one to tune there.
-- **Settings → Location.** Your region, your nearest city (or locator) and your callsign, in one place, with **Detect my location**. It sets the bands for where you are:
-  - the FM band and its de-emphasis (including Brazil and Chile's band, now on their own channels);
-  - medium wave 10 kHz apart in the Americas, 9 kHz elsewhere;
-  - the 6 m and 4 m ham bands;
-  - the WX tab only in the USA and Canada, the DAB tab everywhere but the Americas, and the CB bands for your part of the world.
-- **New bands:**
-  - **UHF CB** (Australia and New Zealand, 80 channels);
-  - **FRS / GMRS** (USA and Canada, 22 channels and the GMRS repeater inputs);
-  - **2200 m** and **1.25 m** (the Americas) ham bands, and **60 m** widened to cover every country's allocation.
-- **SSTV in USB or LSB.** Auto / USB / LSB keys, for SSTV groups that send in the other sideband (thanks to Bear for asking).
-- **Seek stops on the station,** not beside it: on FM at the centre of its signal, in AM on its carrier, one press from a station to the next. Through SDRconnect it waits for the network after each retune, so it doesn't run past strong stations.
-- **A smarter AUTO:**
-  - it knows DRM by its timing as well as its shape, so a fading DRM broadcast is no longer taken for SSB;
-  - it is checked on every mode it can name, with fixes for Hellschreiber, DSC and weather fax;
-  - it puts narrow FM exactly on its channel.
-- **The Signal Monitor** tells fast Morse from PSK, even through a narrow CW filter.
-- **And more:** the frame rates (FPS, WF) stay on screen on laptop-sized windows, and the diagnostics keep the lines that matter.
-
-The full list is in the app's help panel (**?**).
-
 ---
 
 ## Quick start
