@@ -10,28 +10,18 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
-## What's new in 3.3
+## What's new in 3.4
 
-Weak stations, a stick across the network, and the radio down to 10 kHz.
+Small screens, the Raspberry Pi, and the new RTL-SDR Blog V4L.
 
-- **DX mode for weak stations** (FM, LW, MW and SW). A **DX** key (or press **X**) does what the DX chips in portable radios do, all the time, by how strong the station is; a strong station is left exactly as it is.
-  - **On FM** it cuts the treble as the signal falls, goes to mono sooner, and narrows the filter when a strong station next door reaches in. The volume stays the same.
-  - **On AM and SAM** it narrows the filter as a station weakens, or when a neighbour splashes in, never below 5 kHz, and changes it slowly, so fading doesn't make it pump.
-  - On the demo's faint stations it measured 7–8 dB clearer on FM and 2–5 dB on medium wave. Switch it off and your own settings are just as you left them.
-- **rtl_tcp: an RTL-SDR stick on another computer.** Plug the stick into a Raspberry Pi in the shed, say, and use it from here, through **rtl_tcp** and **websockify**. **Test** says which stick it found and whether your network keeps up, or what's wrong if it can't connect. See [RTL-TCP.md](RTL-TCP.md). (Thanks to **Ghaz75** for asking.)
-- **Down to 10 kHz.** Frequencies from 10 kHz can be typed, and the LW tab covers 10–500 kHz, for the VLF and LF stations, named on the spectrum: Grimeton's **SAQ** on 17.2 kHz (on Christmas Eve and Alexanderson Day), the navy transmitters, and the time signals **DCF77**, **MSF**, **WWVB** and **JJY**. Below 148 kHz the tuning step is 100 Hz. (Thanks to **jmparatte** for asking.)
-- **A slim console.** The **Slim ▾** tab folds the bottom console to one line, giving the spectrum and waterfall about 120 px more on a laptop. **Full ▴** brings it back, and your choice is kept.
-- **Keyboard shortcuts:** **C** switches the console between full and slim, **P** hides or shows the side panel, and **X** switches DX.
-- **AGC speed in AM and SAM:** Fast, Medium or Slow, for how quickly the volume follows a station through fading.
-- **RDS on weak stations:** the station's identity code (**PI**) is shown first, where the name goes, until the name arrives.
-- **The Journaline news reader,** easier to read, and opening beside the DRM box when the side panel is hidden.
-- **The self-test** always runs from the factory settings, so its results compare from one computer to another; your own settings are never used or changed.
-- **Fixed:**
-  - back on a ham band, the mode you were using there comes back (FT8 on 20 m stayed FT8);
-  - RDS could put letters of a weak station's name in the wrong place;
-  - the **Whine** key now shows what it found on the key itself;
-  - a notch can be placed at the far right of the notch strip;
-  - slow Morse no longer splits letters in pieces.
+- **An on-screen keypad,** for a touchscreen or a mouse with no keyboard (a Raspberry Pi with a small screen, say). The keypad key beside the frequency opens it: type the number, then **MHz** or **kHz**. With its **pin** pressed it stays open for the next frequency. The computer's keyboard works in it too: the number, **M** or **K**, then **Enter**.
+- **The RTL-SDR Blog V4L** ("V4 Lite"), with its R828S tuner, recognised and used as RTL-SDR Blog's driver uses it: HF below 28.8 MHz through its upconverter, its inputs switched by band. It had been taken for an older stick and heard only noise. (Thanks to **zest0618-glitch** for testing it.) On HF the V4 and V4L now also leave out the tracking filter, as RTL-SDR Blog's driver does, for a little more sensitivity.
+- **The Raspberry Pi 4.** (Thanks to **Rednaz** for his patient testing.)
+  - Fixed: **"Out of memory: cannot allocate Wasm memory"** at Power on. The radio no longer makes a new WebAssembly instance at every change of band or mode, and when the browser has no room for more, it carries on with JavaScript versions of its filters, giving the same results.
+  - Fixed: **FM choppy at random** after a change of band. The heaviest filters now always get the fast WebAssembly versions, so FM runs at a steady 30% or so of a Pi 4.
+  - **Low-power mode** is lighter when the waterfall is zoomed right in.
+- **The slim console on a small screen** (1024 × 600, say): the meter no longer spills over the Mute key.
+- **Fixed:** with the side panel hidden (**P**), the keyboard-shortcuts card, the overload note and the Panels menu couldn't appear.
 
 The full list is in the app's help panel (**?**).
 
@@ -65,6 +55,13 @@ If no stick is plugged in, OFFgrid-SDR says so and tells you what to do. If you'
   Then unplug the stick and plug it back in. With Snap Chromium on Ubuntu, also run `sudo snap connect chromium:raw-usb`.
 
 Only one program can use the stick at a time, so close SDR#, SDR++, gqrx or rtl_tcp first.
+
+### What it runs on
+
+- **Any recent laptop or desktop** (Windows, Mac, Linux or a Chromebook) with Chrome or Edge: everything works, with room to spare.
+- **Raspberry Pi 5** (4 GB or more) with a screen of at least 1280 × 800 (typically 10 inches or larger): the recommended minimum for everything to work comfortably. (Reports from Pi 5 owners are welcome.)
+- **Raspberry Pi 4:** works, with **Low-power mode** on. AM, SSB, CW and FM run well; DAB and DRM may be too heavy. Plug the stick in before opening OFFgrid-SDR.
+- **Smaller screens** (1024 × 600, say) work, but it's tight: the slim console (**C**) and hiding the side panel (**P**) give the spectrum more room.
 
 ---
 
@@ -120,6 +117,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
 - **Test** says which stick it found and whether your network **keeps up**, or, if it can't connect, what's wrong (the computer not answering, websockify or rtl_tcp not running, or rtl_tcp's own port typed instead of websockify's).
 - **The network:** the stick sends about **4.1 MB/s** (33 Mbit/s) at 2.048 MHz, continuously. A cable is best; Wi-Fi works if it's strong.
 - **An RTL-SDR Blog V4** needs the RTL-SDR Blog driver's rtl_tcp for HF. The ordinary one from `apt` doesn't know the V4.
+- **An RTL-SDR Blog V4L** needs an rtl_tcp new enough to know it, and through rtl_tcp it looks like an ordinary R820T stick: set *Settings → Device → Direct sampling* to **Off** for it.
 - **If rtl_tcp says `usb_claim_interface error -6`,** Linux's TV driver has the stick: see the guide.
 - **Each stick keeps its own RF gain for each band,** and the address (with the last five that worked) is kept and goes into backups.
 - **No password:** anyone on your network can use the stick, so don't open its port to the internet.
@@ -166,7 +164,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
 
 - **Browsers:** a USB stick needs WebUSB, which only Chromium-based browsers have (Chrome, Edge, Opera and so on). Firefox and Safari can run demo mode, or use an SDRplay RSP through SDRconnect.
 - **One program at a time** can use the stick.
-- **Tuners:** R820T, R820T2 and R828D sticks only. Older E4000, FC0012, FC0013 and FC2580 sticks won't work.
+- **Tuners:** R820T, R820T2, R828D (RTL-SDR Blog V4) and R828S (RTL-SDR Blog V4L) sticks only. Older E4000, FC0012, FC0013 and FC2580 sticks won't work.
 - **SDRplay RSPs (through SDRconnect):**
   - **SDRconnect must be running** on the RSP's computer, with its WebSocket API on (port 5454).
   - **No bias-tee control:** SDRconnect's API (version 1.0.3) has none. Switch it on in SDRconnect, or in an SDRconnect profile that OFFgrid-SDR applies when connecting.
@@ -185,7 +183,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
 - **Waterfall replay** uses memory (about 123 MB for 30 seconds), so it's off by default.
 - **AUTO** judges a couple of seconds of signal, so it can be wrong on very weak signals: choose the mode yourself if something sounds wrong.
 - **FT8 and FT4** reach slightly less deep than WSJT-X on a single weak station.
-- **Time signals:** MSF and DCF77 are below the sticks' range, and a web page can't set the computer's own clock (**Clock details** shows how).
+- **Time signals:** MSF, DCF77, WWVB and JJY can be tuned on the LW tab but aren't decoded yet (an ordinary stick hears little below about 100 kHz), and a web page can't set the computer's own clock (**Clock details** shows how).
 - **Weather fax:** the US National Weather Service has proposed closing its HF radiofax stations towards the end of 2026. They're marked in the station list.
 - **Smaller points:**
   - Morse may miss the first letter while locking on.
@@ -195,7 +193,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - On direct-sampling sticks, the RF gain has no effect on shortwave.
 - **Background tabs:** OFFgrid-SDR keeps playing in a background tab, but if Chrome's Memory Saver puts the tab to sleep, everything stops. Add OFFgrid-SDR to *Always keep these sites active*.
 - **Audio extensions** need *Allow access to file URLs* (in `chrome://extensions`) when OFFgrid-SDR is opened as a file.
-- **Slower computers:** use **Low-power mode**; a very old or cheap machine may still struggle.
+- **Slower computers:** use **Low-power mode**; a very old or cheap machine may still struggle. See **What it runs on**, above.
 
 ---
 
@@ -217,7 +215,9 @@ Found a bug, or have an idea? [**Open an issue**](https://github.com/diddy-boy/O
 **Thanks** to everyone who has tested OFFgrid-SDR and reported problems, especially:
 - **Venkatesh** in India, whose report led to choosing between a DRM station's services;
 - the Brazilian user who pointed out Brazil's 80-channel CB band;
-- **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV.
+- **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV;
+- **Rednaz**, whose careful testing on a battery-powered Raspberry Pi 4 made OFFgrid-SDR work on it;
+- **zest0618-glitch**, who tested the RTL-SDR Blog V4L.
 
 OFFgrid-SDR is built on the work of others:
 

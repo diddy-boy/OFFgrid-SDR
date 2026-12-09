@@ -1,6 +1,6 @@
 # Using an RTL-SDR stick on another computer (rtl_tcp)
 
-OFFgrid-SDR 3.3 can use an RTL-SDR stick plugged into **another computer on your network** (a Raspberry Pi in the shed, near a good aerial, say) as if it were plugged in here. It does it through two small programs on that computer:
+OFFgrid-SDR can use an RTL-SDR stick plugged into **another computer on your network** (a Raspberry Pi in the shed, near a good aerial, say) as if it were plugged in here. It does it through two small programs on that computer:
 
 - **rtl_tcp**, the stick's own network server, from the rtl-sdr tools;
 - **websockify**, which passes rtl_tcp's data through unchanged. A web page can only make WebSocket connections, not the plain network connection rtl_tcp offers, so websockify sits between them.
@@ -90,7 +90,7 @@ sudo systemctl enable --now rtl_tcp websockify-rtl
 
 ---
 
-## An RTL-SDR Blog V4
+## An RTL-SDR Blog V4 or V4L
 
 The rtl_tcp from `apt` is older than the V4 and doesn't know its HF upconverter, so short wave won't work through it. Build the RTL-SDR Blog driver instead:
 
@@ -104,6 +104,8 @@ make && sudo make install && sudo ldconfig
 ```
 
 Then unplug the stick and plug it back in. OFFgrid-SDR recognises a V4 by its tuner (R828D) and tunes HF through the upconverter, without direct sampling. Other sticks (R820T, R820T2) use direct sampling below 24 MHz, as on USB.
+
+**An RTL-SDR Blog V4L** ("V4 Lite") needs a driver new enough to know it: without one it hears nothing. RTL-SDR Blog's [V4L guide](https://www.rtl-sdr.com/V4L) has the current instructions (on Linux it builds Osmocom's own rtl-sdr, much as above). The driver recognises a V4L by the name in its EEPROM, but rtl_tcp only tells OFFgrid-SDR the tuner type, and a V4L's R828S reports itself as an R820T. So for a V4L, set *Settings → Device → Direct sampling* to **Off**: OFFgrid-SDR then sends HF frequencies as they are, and the driver tunes them through the V4L's upconverter. (Plugged in by USB, OFFgrid-SDR reads the name itself, and nothing needs setting.)
 
 ---
 
