@@ -133,8 +133,8 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - sound in AAC and xHE-AAC;
   - the station's name, language, text message, SlideShow pictures and **Journaline** news pages;
   - **a choice between a station's services**, as All India Radio's stations carry: up to four, such as two programmes and a news service, remembered for each station.
-- **DRM+** (DRM in the VHF bands, the FM band among them): the station's name, settings and services, SlideShow pictures and Journaline pages, with the same DRM key.
-- **AM stereo (C-QUAM)**, found by itself in AM and SAM, back to mono when fading scrambles it. However we cant decode Audio as we need an IQ stream from a DRM+ station to learn the audio codec side.
+- - **DRM+** (DRM in the VHF bands, the FM band among them): the station's name, settings and services, SlideShow pictures and Journaline pages, with the same DRM key. **Not its sound yet:** DRM+ uses the same audio codecs as DRM, but how the sound is packed into a DRM+ frame hasn't been checked against a real station, since the only independent recording found so far carries no audio. An I/Q recording of a DRM+ station with sound would let us finish it.
+- **AM stereo (C-QUAM)**, found by itself in AM and SAM, back to mono when fading scrambles it.
 - **SAME weather alerts** on the US and Canadian weather radio: the event, the counties, who sent it and how long it lasts, with the 1050 Hz alert tone noted.
 - **RDS** on FM: station name, programme type (RBDS types in the Americas), RadioText and clock, and the station's other frequencies to click and tune to.
 - **Morse (CW)**, 4 to 60 words per minute, and **RTTY**, each finding the speed, shift and mark/space by itself.
