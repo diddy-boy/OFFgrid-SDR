@@ -2222,7 +2222,7 @@
       <li><b>Fixed: in the demo, the sound broke up after a visit to the Sondes demo</b>, in every mode after it, even after Power off and on, until the page was reloaded (worst on a Raspberry Pi). The demo's radiosondes made the browser run all of the demo's signal-making slowly from then on. (Thanks to Rednaz for the report and the logs from both his Pi and his laptop.) This was in the demo only: with a real stick, nothing is simulated.</li>
       <li><b>Fixed: no sound from DRM and DAB on a Raspberry Pi 4.</b> The Pi's browser has room for only a few WebAssembly instances, and the radio's own filters took them all, so the AAC, xHE-AAC and MP2 sound decoders couldn't start: the station's name and text came through, but no sound. Now, when a decoder is refused, the radio hands some of its instances back (their filters carry on in JavaScript) and the decoder tries again a moment later. This affected a real stick as well as the demo. (Thanks to Rednaz for the report and logs.)</li>
       <li><b>DRM decodes in about half the time</b> (DRM+ in about 40%): a faster Viterbi decoder, FFT and DRM+ frame search, with exactly the same results. DRM+ with sound (103.6 MHz in the demo) no longer drops out every couple of seconds, which it did even on a fast laptop, and short-wave DRM has more room on a Raspberry Pi. (Thanks to Rednaz for the report.)</li>
-      <li><b>DRM+ now plays a real station</b>: tested for the first time on real off-air recordings (Avtoradio and Comedy Radio, St Petersburg, 2019), every audio frame decoded, in xHE-AAC and AAC, with the station text. Two fixes came out of it: the audio super frames were joined from the wrong pair of frames (the demo had the same mistake, so it never showed), and a window starting on the frame the station marks differently every third super frame lost its service list and sound. (Thanks to Jan van Katwijk for the recordings.)</li>
+      <li><b>DRM+ now plays real stations</b>: tested for the first time on real off-air recordings from three transmitters: Avtoradio and Comedy Radio (St Petersburg, 2019, 16-QAM, xHE-AAC and AAC), a BBC trial (BBC Radio nan Gàidheal, 2011, 16-QAM, AAC) and Brazil's trial (Brasília, 2012, Jazz Radio on 4-QAM and Surround Radio on 16-QAM, AAC): every station's name, text and sound, with nearly every audio frame decoded (the few lost in the recordings' own fades). Three fixes came out of it: the audio super frames were joined from the wrong pair of frames (the demo had the same mistake, so it never showed); a window starting on the frame the station marks differently every third super frame lost its service list and sound; and the settings (the FAC) of a transmitter that scrambles their last six bits, as the Brazilian trial's did, weren't read at all. (Thanks to Jan van Katwijk for the recordings.)</li>
       <li><b>The DAB demo is lighter.</b> Its multiplex is now built in a worker of its own, not by the page, which on a Pi 4 couldn't keep up (most of the demo stick's samples were lost, and DAB was silent).</li>
       <li><b>Peak, Avg and Alerts greyed out in Low-power mode</b>, which pauses them, so they no longer look broken (one that was on shows as off until Low-power mode is turned off, then comes back on). In the demo's station list, DRM+ on 105.3 and 103.6 MHz now lights up when tuned, like the others. (Both from Rednaz.)</li>
       <li><b>Fixed: your settings looked lost after a reload.</b> Your locator, region and nearest city, callsign, km or miles, FM and medium-wave band plans, upconverter and a few others were kept and used, but the Settings window showed them unset every time the page was opened again, so it looked as if they had been forgotten. They are now shown as saved. (Thanks to <b>Rednaz</b> for the step-by-step logs.)</li>
@@ -2677,7 +2677,7 @@
     <h3>With thanks to</h3>
     <div class="credit"><p>(3.2) The map's outlines: <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>'s coastlines and country borders (1:50 million, public domain), simplified and packed small enough to build in, so the map works offline.</p></div>
     <div class="credit"><p>(3.1) DRM+ (mode E): the pilot and reference phase tables from libdrmplus (OpenDigitalRadio, LGPL-2.1+), which was also the independent receiver it was checked against; and sstv.org.uk's mode E sample, the independent signal.</p></div>
-    <div class="credit"><p>(3.6) DRM+ sound: <b>Jan van Katwijk</b>'s off-air recordings of Avtoradio and Comedy Radio, St Petersburg (2019), the real DRM+ station its xHE-AAC and AAC sound were first checked on.</p></div>
+    <div class="credit"><p>(3.6) DRM+ sound: <b>Jan van Katwijk</b>'s off-air recordings, the real DRM+ stations its sound was first checked on: Avtoradio and Comedy Radio (St Petersburg, 2019), a BBC trial (2011) and Brazil's trial (Brasília, 2012).</p></div>
     <div class="credit"><p>(3.1) The county names for SAME alerts: the US Census Bureau's FIPS codes, as kept in <a href="https://github.com/kjhealy/fips-codes" target="_blank" rel="noopener">kjhealy/fips-codes</a> on GitHub.</p></div>
     <div class="credit feature">
       <p><b>Jacobo Tarrío (EA1ITI)</b> and his <a href="https://radio.ea1iti.es" target="_blank" rel="noopener">Radio Receiver</a>, the browser-based SDR that inspired this page and whose engine it runs on.
@@ -6402,20 +6402,24 @@ function drmVitTab(gens) { let t = drmVitTabs.get(gens); if (t) return t;
   t = new Uint8Array(128); for (let reg = 0; reg < 128; reg++) { let p = 0; for (let j = 0; j < gens.length; j++) if (DRM_PAR[reg & DRM_G[gens[j]]]) p |= 1 << j; t[reg] = p; }
   drmVitTabs.set(gens, t); return t; }
 const drmVitPm = new Float64Array(256);
-function drmViterbi(soft, pat) {           // soft: positive means 0. 64 states, ending in state 0 (the tail)
+// (from 3.6: tb, the 6 tail bits, if not the standard's zeros: some transmitters scramble them with the data, and the FAC
+//  then ends in another state. RFmondial's 2012 DRM+ transmitter did: with the end forced to 0, its last bits, the CRC's,
+//  came out wrong and not one FAC was read)
+function drmViterbi(soft, pat, tb) {       // soft: positive means 0. 64 states, ending in state 0 (the tail), or tb's
   const n = pat.length, dec = new Uint8Array(n * 64), pm = drmVitPm; let m = new Float64Array(64).fill(1e300), nm = new Float64Array(64), pos = 0; m[0] = 0;
   for (let st = 0; st < n; st++) {
-    const gens = pat[st], k = gens.length, tab = drmVitTab(gens), np = 1 << k, base = st * 64, tail = st >= n - 6;
+    const gens = pat[st], k = gens.length, tab = drmVitTab(gens), np = 1 << k, base = st * 64, tail = st >= n - 6, tbit = tail && tb ? tb[st - (n - 6)] : 0;
     for (let p = 0; p < np; p++) { let c = 0; for (let j = 0; j < k; j++) c += (p >> j) & 1 ? soft[pos + j] : -soft[pos + j]; pm[p] = c; }
     for (let ns = 0; ns < 64; ns++) {
-      if (tail && (ns & 1)) { nm[ns] = 1e300; continue; }
+      if (tail && (ns & 1) !== tbit) { nm[ns] = 1e300; continue; }
       const s0 = ns >> 1, a = m[s0], b = m[s0 | 32];
       const c0 = a >= 1e300 ? 1e300 : a + pm[tab[ns]], c1 = b >= 1e300 ? 1e300 : b + pm[tab[ns | 64]];
       if (c1 < c0) { nm[ns] = c1; dec[base + ns] = 1; } else nm[ns] = c0;
     }
     pos += k; const t = m; m = nm; nm = t;
   }
-  const out = new Array(n); let s = 0; for (let st = n - 1; st >= 0; st--) { out[st] = s & 1; s = (s >> 1) | (dec[st * 64 + s] ? 32 : 0); }
+  let s = 0; if (tb) for (let j = 0; j < 6; j++) s = (s << 1) | tb[j];
+  const out = new Array(n); for (let st = n - 1; st >= 0; st--) { out[st] = s & 1; s = (s >> 1) | (dec[st * 64 + s] ? 32 : 0); }
   return out.slice(0, n - 6);
 }
 function drmPrbs(n) { let r = 0x1ff; const o = new Array(n); for (let i = 0; i < n; i++) { const b = ((r >> 4) ^ (r >> 8)) & 1; r = ((r << 1) | b) & 0x1ff; o[i] = b; } return o; }
@@ -6781,14 +6785,17 @@ class DrmRxE {
       Hr[s][c] = Hr[s][a] * (1 - w) + Hr[s][b] * w; Hi[s][c] = Hi[s][a] * (1 - w) + Hi[s][b] * w; }
     const EQ = (s, c) => { const [x, y] = C(s, c), hr = Hr[s][c], hi = Hi[s][c], m = hr * hr + hi * hi || 1e-12; return [(x * hr + y * hi) / m, (y * hr - x * hi) / m, m]; };
     // 5. the FAC, each frame: 244 cells, 4-QAM, rate 1/4 (116 bits: 108 and an 8-bit CRC over them padded to 112)
-    const il488 = drmIlTable(488, 21), facPat = Array.from({ length: 122 }, () => DRM_GENS[1]), pr116 = drmPrbs(116);
+    const il488 = drmIlTable(488, 21), facPat = Array.from({ length: 122 }, () => DRM_GENS[1]), pr116 = drmPrbs(116), facTb = drmPrbs(122).slice(116);
     out.frames = []; let first = null, es = 0, ps = 0;
     for (let fr = 0; fr < frames; fr++) { const soft = new Float64Array(488), pts = []; let j = 0;
       for (let sm = 5; sm <= 26 && j < 244; sm++) for (let c = 0; c < 213 && j < 244; c++) { if (!E.fac(sm, c)) continue;
         const [x, y, m] = EQ(fr * L + sm, c); soft[il488[2 * j]] = x * m; soft[il488[2 * j + 1]] = y * m; pts.push([x, y]); j++; }
-      const b = drmViterbi(soft, facPat).slice(0, 116).map((v, i) => v ^ pr116[i]), bytes = [];
-      for (let i = 0; i < 14; i++) { let v = 0; for (let q = 0; q < 8; q++) { const k = i * 8 + q; v = v * 2 + (k < 108 ? b[k] : 0); } bytes.push(v); }
-      if (drmCrc(bytes, 8) !== drmBitsNum(b, 108, 8)) continue;
+      // (the tail as the standard has it, zeros; failing that, scrambled with the data, as some transmitters send it)
+      const facTry = tb => { const b = drmViterbi(soft, facPat, tb).slice(0, 116).map((v, i) => v ^ pr116[i]), bytes = [];
+        for (let i = 0; i < 14; i++) { let v = 0; for (let q = 0; q < 8; q++) { const k = i * 8 + q; v = v * 2 + (k < 108 ? b[k] : 0); } bytes.push(v); }
+        return drmCrc(bytes, 8) === drmBitsNum(b, 108, 8) ? b : null; };
+      const b = facTry(null) || facTry(facTb);
+      if (!b) continue;
       const id = drmBitsNum(b, 1, 2), toggle = drmBitsNum(b, 18, 1);
       const F = { fr, id, frame: id === 0 ? 0 : id === 2 ? 3 : toggle ? 1 : 2, rm: drmBitsNum(b, 3, 1), so: drmBitsNum(b, 4, 3), long: !drmBitsNum(b, 7, 1),
         mscMode: drmBitsNum(b, 8, 2), sdcRate: drmBitsNum(b, 10, 1), services: drmBitsNum(b, 11, 4), serviceId: drmBitsNum(b, 20, 24), shortId: drmBitsNum(b, 44, 2),
@@ -12188,7 +12195,7 @@ const DEMO_TOUR = [
   { group: "SW", f: 6120e3, mode: "AM", chip: "49 m", label: "6.120 MHz", what: "Clicks from an electric fence. Audio & gain: turn on the Noise blanker." },
   { group: "SW", f: 6190e3, mode: "AM", chip: "49 m", label: "6.190 MHz", what: "Weak and hissy. Audio & gain: try Noise reduction Low, Med, High." },
 { group: "DRM", f: 105.3e6, mode: "DRM", label: "105.3 MHz DRM+", what: "DRM+ (DRM in the FM band, mode E), \"OFFgrid DRM+\": a 100 kHz block of data among the FM stations. The same DRM key reads it: above 30 MHz it switches to DRM+ by itself. Its name, settings and a SlideShow picture." },
-{ group: "DRM", f: 103.6e6, mode: "DRM", label: "103.6 MHz DRM+ with sound", what: "DRM+ with sound, \"OFFgrid DRM+ Audio\": the jingle in xHE-AAC, with station text, on a 16-QAM main channel (protection level 2), as real DRM+ stations send. (Checked against the standard, and from 3.6 against a real station's sound: Avtoradio, St Petersburg.)" },
+{ group: "DRM", f: 103.6e6, mode: "DRM", label: "103.6 MHz DRM+ with sound", what: "DRM+ with sound, \"OFFgrid DRM+ Audio\": the jingle in xHE-AAC, with station text, on a 16-QAM main channel (protection level 2), as real DRM+ stations send. (Checked against the standard, and from 3.6 against real stations' sound: St Petersburg, the BBC and Brasília.)" },
 { group: "DRM", f: 15440e3, mode: "DRM", chip: "19 m", label: "15.440 MHz DRM, fading", what: "The same DRM station heard by skywave: two paths, so notches sweep across it. DRM is built for that and still decodes; AUTO knows it by its timing, not just its shape." },
   { group: "DRM", f: 11700e3, mode: "DRM", chip: "25 m", label: "11.700 MHz", what: "DRM digital radio, \"OFFgrid DRM\" (a flat 10 kHz block of data): the DRM mode reads its name, language and settings within a few seconds and plays its jingle (an original tune, AAC), and AUTO switches to it." },
 { group: "DRM", f: 11750e3, mode: "DRM", chip: "25 m", label: "11.750 MHz", what: "DRM digital radio in xHE-AAC, \"OFFgrid xHE\": the newer audio codec more DRM stations are moving to, the same jingle at under 15 kbit/s. Compare it with 11.700 MHz." },
