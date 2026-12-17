@@ -10,23 +10,28 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
-## What's new in 3.5
+## What's new in 3.6
 
-Aircraft, home sensors, weak SSTV and the long-wave time signals.
+Weather balloons, aircraft over the oceans, utility meters, and DRM+ playing a real station.
 
-- **ADS-B: aircraft on 1090 MHz** (the **ADS-B 1090** key on the Air tab, or **More → ADS-B**). Each aircraft's call sign, country, height, speed and track, with its distance and bearing from you, in a list to sort and search and on the offline map with their tracks. Emergencies (squawk 7500, 7600, 7700) show in red at the top. With Gain on Auto it uses full gain, as dedicated ADS-B receivers do. An RTL-SDR runs at 2.4 MHz, as dump1090 does; an RSP through SDRconnect runs at 6 MHz (24 MB/s, so SDRconnect on the same computer or a wired link). (Thanks to **Alessandro, IK4PKL**, for asking, and for testing it on his RSP1B.)
-- **ISM: weather stations, thermometers, tyre sensors and remotes** (the new **ISM** tab, or **More → ISM**). A whole sensor band is read at once, each device listed with its latest readings and its history: temperature with a trend arrow, humidity, wind, rain and pressure, and a tyre's pressure. The tab's keys are the bands for where you are: **433 MHz** everywhere, **868 MHz** in Europe, Africa and the Middle East, **915 MHz** in the Americas and Oceania, and **315 MHz** in the Americas and Asia. The formats are ported from **rtl_433** and tested against its own recordings: Nexus, Oregon Scientific, Fine Offset (WH1080, WH1050 / TFA Stratos and others), LaCrosse, Bresser, Geevon, Ecowitt, Acurite and more, cars' tyre sensors from Toyota, Renault, Citroen/Peugeot, Ford, Schrader and others, and the common remotes and doorbells.
-  - **Undecoded** shows the signals no format here reads yet, with their coding guessed and their bits shown, as rtl_433's analyser does: the same bits again and again is one device sending. Any device's last transmission can be saved as an rtl_433 `.cu8` file, and the diagnostics carry the bits, so new formats can be added.
-- **DRM+ with sound.** DRM+ (DRM in the FM band) now plays its sound, in xHE-AAC or AAC, and reads 16-QAM as well as 4-QAM. It's built to the standard and checked against the demo, but **not yet against a real DRM+ station's sound**: a recording of one would be welcome. Ordinary DRM is unchanged.
-- **The long-wave time signals:** **MSF** (UK), **DCF77** (Germany), **WWVB** (USA) and **JJY** (Japan) now give the full time, checked by their parity bits (WWVB, which has none, by two minutes that agree).
-- **SSTV for weak, noisy signals.** (Thanks to **Bear** and his group's net.)
-  - **Wraase SC2-180** added.
-  - **Start by hand** when a fade takes a picture's header: OFFgrid-SDR works out the format from its lines in about 4 seconds.
-  - **Lock:** a picture carries on through a fade instead of being given up.
-- **VDL2 aircraft on the map** from their link-management messages, not just their position reports, so far more of them show.
-- **Settings kept at last:** fifteen settings (km or miles, each list's sorting and view, SDRconnect's Lite mode and others) were lost at every reload. They're kept now.
-- **Bigger maps:** drag the grip at a map's top right corner. The size is remembered, and the maps open on what's been heard when no locator is set.
-- **Small screens** (a Raspberry Pi's 1024 × 600, a Chromebook's 1366 × 768): decoders' lists, maps and pictures fit the room they have, so their keys stay clear of the band bar; the slim console, the left rail and the meter's labels tidied.
+- **Radiosondes: the weather balloons** (the **Sondes** key on the ISM tab, **More → Sondes**, or AUTO on 400–406 MHz). Most weather services launch a balloon twice a day carrying a Vaisala RS41 sonde, which sends its position, height, speed and temperature every second up to its burst at 25–35 km and back down. Every RS41 in view is read at once, listed with its height, climb, distance and bearing, its temperature, whether it has burst and, coming down, a rough guess at where it will land, with its track on the map.
+- **HFDL: aircraft datalink on HF** (**More → HFDL**, or AUTO on an HFDL channel). Aircraft over the oceans keep in touch with 16 ground stations round the world on 2–22 MHz. Every channel in view is read at once: the ground stations' squitters, aircraft logging on, position reports and ACARS messages, listed by aircraft and on the map. It needs an HF aerial and an RTL-SDR in direct sampling, a V4, an upconverter or an RSP. Built to the standard and tested on the demo's signals, but **not yet on a real HFDL station**: an I/Q recording of one would be welcome.
+- **Utility meters** (the ISM list's new **Meters** filter): Europe's **Wireless M-Bus** water, heat, gas and electricity meters on 868 MHz (encrypted ones read once you give their key), and the US's **Itron ERT** and **Neptune R900** meters on 915 MHz.
+- **31 more ISM sensors** from rtl_433, the ones common in the UK and Europe:
+  - **home energy monitors** (CurrentCost, Efergy, OWL): the house's power in watts as it changes;
+  - **oil tank gauges** (Watchman Sonic, Tekelek and others), with the tank's level over time: when it was last refilled, how much has gone since, and how fast;
+  - more **tyre sensors** (Hyundai and Kia, Mazda and Fiat, Nissan, Honda, BMW and Mini, Subaru, GM, Steelmate);
+  - more **weather stations and thermometers** (Cotech, Eurochron, Globaltronics from Lidl and Aldi, Conrad, Esperanza, ThermoPro meat thermometers);
+  - **alarm sensors** (Kerui, Honeywell ActivLink, Visonic PowerCode, Yale).
+- **DRM+ now plays a real station.** Checked for the first time on off-air recordings of **Avtoradio** and **Comedy Radio** in St Petersburg: every audio frame decoded, in xHE-AAC and AAC, with the station text. Two bugs the demo had hidden were found and fixed on the way. (Thanks to **Jan van Katwijk** for the recordings.)
+- **DRM decodes in about half the time** (DRM+ in about 40%), with exactly the same results, so DRM+ no longer drops out on a laptop and short-wave DRM has more room on a Raspberry Pi.
+- **Raspberry Pi 4:** DRM and DAB sound now play (the Pi's browser ran out of room for the sound decoders), the DAB demo is much lighter, and there's a new **[Raspberry Pi setup guide](raspberry-pi-setup.md)**. (Thanks to **Rednaz** for the guide and his careful testing.)
+- **The demo keeps decoding in a background tab**, as a real stick always has.
+- **Fixed:**
+  - settings that looked lost after a reload (they were kept, but the Settings window showed them unset);
+  - the demo's sound breaking up after a visit to the Sondes demo;
+  - typing in a box going to the frequency keypad;
+  - Peak, Avg and Alerts looking broken in Low-power mode (they're now greyed out while it pauses them).
 
 The full list is in the app's help panel (**?**).
 
@@ -42,7 +47,7 @@ OFFgrid-SDR is **one file**, `index.html`. Everything else here is documentation
 
 If no stick is plugged in, OFFgrid-SDR says so and tells you what to do. If you've also set up an SDRplay RSP (see below), it uses that instead.
 
-**No stick yet?** Open `index.html?demo` for **demo mode**: simulated stations that show off every feature, including FM stereo with RDS (and its other frequencies), fading shortwave, SSB and Morse, AM stereo (C-QUAM), weather fax, RTTY, NAVTEX, DSC, SSTV in USB and LSB, PSK, FT8, FT4, WSPR, time stations, ACARS, APRS, AIS, Hellschreiber, a weather radio station sending SAME alerts, a DAB multiplex, four DRM stations (one carrying two programmes and a news service, one fading by skywave), a DRM+ station in the FM band with sound, the long-wave time stations (MSF, DCF77 and JJY), aircraft on ADS-B around Manchester Airport, the sensors around a house on 433 MHz (and on 868, 915 and 315 MHz), and the famous "Buzzer". Press **Power on**, then pick a station from the **Demo stations** list.
+**No stick yet?** Open `index.html?demo` for **demo mode**: simulated stations that show off every feature, including FM stereo with RDS (and its other frequencies), fading shortwave, SSB and Morse, AM stereo (C-QUAM), weather fax, RTTY, NAVTEX, DSC, SSTV in USB and LSB, PSK, FT8, FT4, WSPR, time stations, ACARS, APRS, AIS, Hellschreiber, a weather radio station sending SAME alerts, a DAB multiplex, four DRM stations (one carrying two programmes and a news service, one fading by skywave), a DRM+ station in the FM band with sound, the long-wave time stations (MSF, DCF77 and JJY), aircraft on ADS-B around Manchester Airport, two weather balloons near 403 MHz, aircraft on HFDL over the Atlantic, the sensors around a house on 433 MHz (an energy monitor and an oil tank gauge among them, and more on 868, 915 and 315 MHz), utility meters on 868 and 915 MHz, and the famous "Buzzer". Press **Power on**, then pick a station from the **Demo stations** list.
 
 **Keeping up to date:** press **Check for updates** in the help panel (**?**). To update, put the new `index.html` in place of the old one. Your settings and memories are kept, though it's worth exporting a backup first (**Settings → Backup**).
 
@@ -65,7 +70,7 @@ Only one program can use the stick at a time, so close SDR#, SDR++, gqrx or rtl_
 
 - **Any recent laptop or desktop** (Windows, Mac, Linux or a Chromebook) with Chrome or Edge: everything works, with room to spare.
 - **Raspberry Pi 5** (4 GB or more) with a screen of at least 1280 × 800 (typically 10 inches or larger): the recommended minimum for everything to work comfortably. (Reports from Pi 5 owners are welcome.)
-- **Raspberry Pi 4:** works, with **Low-power mode** on. AM, SSB, CW and FM run well; DAB and DRM may be too heavy. Plug the stick in before opening OFFgrid-SDR.
+- **Raspberry Pi 4:** works, with **Low-power mode** on. AM, SSB, CW, FM, DAB and short-wave DRM all play; DRM+ is at the Pi 4's limit and still drops out now and then. Plug the stick in before opening OFFgrid-SDR. The **[Raspberry Pi setup guide](raspberry-pi-setup.md)** goes through it step by step.
 - **Smaller screens** (1024 × 600, say) work, but it's tight: the slim console (**C**) and hiding the side panel (**P**) give the spectrum more room.
 
 ---
@@ -138,7 +143,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - sound in AAC and xHE-AAC;
   - the station's name, language, text message, SlideShow pictures and **Journaline** news pages;
   - **a choice between a station's services**, as All India Radio's stations carry: up to four, such as two programmes and a news service, remembered for each station.
-- **DRM+** (DRM in the VHF bands, the FM band among them), with the same DRM key: **its sound**, in xHE-AAC or AAC, on 4-QAM or 16-QAM, and the station's name, settings and services, SlideShow pictures and Journaline pages. **The sound is untested on a real station:** it's built to the standard and works on the demo's station, but the only independent recording found so far carries no audio. An I/Q recording of a DRM+ station with sound would let us check it.
+- **DRM+** (DRM in the VHF bands, the FM band among them), with the same DRM key: **its sound**, in xHE-AAC or AAC, on 4-QAM or 16-QAM, and the station's name, settings and services, station text, SlideShow pictures and Journaline pages. Checked on off-air recordings of a real DRM+ station (Avtoradio, St Petersburg).
 - **AM stereo (C-QUAM)**, found by itself in AM and SAM, back to mono when fading scrambles it.
 - **SAME weather alerts** on the US and Canadian weather radio: the event, the counties, who sent it and how long it lasts, with the 1050 Hz alert tone noted.
 - **RDS** on FM: station name, programme type (RBDS types in the Americas), RadioText and clock, and the station's other frequencies to click and tune to.
@@ -149,7 +154,10 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
 - **Time signals** from CHU, WWV, WWVH or RWM, and on long wave from MSF, DCF77, WWVB and JJY, with **Find a time station** and **Clock details**. **Heard** and **Band survey** show who you can hear and which bands are open.
 - **APRS** positions, weather and messages, and **AIS** ships on both channels at once, each with distance and bearing.
 - **ADS-B** aircraft on 1090 MHz: call sign, country, height, speed and track, with distance and bearing, in a list and on the map with their tracks, and emergency squawks in red.
-- **ISM sensors** on 433, 868, 915 and 315 MHz (by region), a whole band at once: weather stations, wireless thermometers, tyre pressure sensors, doorbells and remotes, each with its readings and history (rtl_433's formats). **Undecoded** shows the bits of the signals it can't read yet, and any transmission can be saved as an rtl_433 `.cu8` file.
+- **ISM sensors** on 433, 868, 915 and 315 MHz (by region), a whole band at once: weather stations, wireless thermometers, tyre pressure sensors, home energy monitors, oil tank gauges (with the tank's level over time), alarm sensors, doorbells and remotes, each with its readings and history (rtl_433's formats).
+- **Utility meters:** Wireless M-Bus water, heat, gas and electricity meters on 868 MHz (encrypted ones read with their key), and Itron ERT and Neptune R900 meters on 915 MHz.
+- **Radiosondes:** every Vaisala RS41 weather balloon in view, with its height, climb, temperature, track and a guess at where it will land.
+- **HFDL** aircraft datalink on HF: ground stations, aircraft logons, position reports and ACARS messages from every channel in view. **Undecoded** shows the bits of the signals it can't read yet, and any transmission can be saved as an rtl_433 `.cu8` file.
 - **VDL2** aircraft datalink, every channel in view at once, with ACARS messages in full and each aircraft's country.
 - **ACARS** aircraft messages.
 - **Every decoder's results in a list** to sort, filter and open (by station, vessel, aircraft or sensor), and **an offline map** for APRS, AIS, ACARS, VDL2 and ADS-B, with aircraft positions read from their reports.
@@ -181,8 +189,11 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - **DAB on Wi-Fi** can still cut out for a split second now and then, when SDRconnect drops data during a network stall. A cable at both ends is the cure.
   - **SDRconnect 1.0.6 or later** is needed (1.0.10 still reports its API as 1.0.3).
 - **DRM** needs a good signal: about 10 dB for 16-QAM and 16 dB for 64-QAM. Below that, the settings are read but not the name or sound. The few stations using unequal protection or hierarchical modulation aren't decoded yet.
-- **DRM+ sound** is built to the standard and works on the demo's station, but **hasn't been tested on a real DRM+ station**, since no independent recording with audio has been found. Short interleaving also follows the standard but hasn't been checked against an independent receiver.
-- **ISM sensors:** 35 of rtl_433's 300 or so decoders are ported so far (some read several makes), the commonest weather stations, thermometers, tyre sensors and remotes. Others are listed under **Undecoded** with their bits: a saved `.cu8` transmission or the diagnostics file lets a format be added. Car keys are never read.
+- **DRM+** has been checked on one real station so far (Avtoradio, St Petersburg: 16-QAM, long interleaving, xHE-AAC and AAC). Other settings, such as 4-QAM and short interleaving, follow the standard and work on the demo, but haven't met a real station yet; stations using unequal protection aren't decoded yet. Recordings of other DRM+ stations are welcome. On a Raspberry Pi 4, DRM+ is at the Pi's limit and drops out now and then.
+- **ISM sensors:** 66 of rtl_433's 300 or so decoders are ported so far (some read several makes), the commonest weather stations, thermometers, tyre sensors and remotes. Others are listed under **Undecoded** with their bits: a saved `.cu8` transmission or the diagnostics file lets a format be added. Car keys are never read.
+- **Radiosondes:** only the Vaisala RS41 is read so far; Graw DFM, Meteomodem M10/M20, iMet and Lockheed LMS6 sondes aren't yet.
+- **HFDL** is built to the standard and tested on the demo's signals, but **hasn't met a real HFDL station yet**: an I/Q recording of one would be welcome.
+- **Utility meters:** an encrypted meter needs its key, from your utility.
 - **ADS-B through SDRconnect** runs the RSP at 6 MHz, 24 MB/s, so it needs SDRconnect on the same computer or a wired link; turning off SDRconnect's own AGC may help. With a stick, a 1090 MHz aerial makes a big difference.
 - **AM stereo** is C-QUAM, the system nearly all AM stereo stations used. It has been tested on the demo's stations; reports from real C-QUAM stations are welcome.
 - **SAME alerts** name US counties; Canada's location codes are shown as numbers.
@@ -224,8 +235,9 @@ Found a bug, or have an idea? [**Open an issue**](https://github.com/diddy-boy/O
 **Thanks** to everyone who has tested OFFgrid-SDR and reported problems, especially:
 - **Venkatesh** in India, whose report led to choosing between a DRM station's services;
 - the Brazilian user who pointed out Brazil's 80-channel CB band;
-- **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV;
-- **Rednaz**, whose careful testing on a battery-powered Raspberry Pi 4 made OFFgrid-SDR work on it;
+- **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV, and to SSTV for weak, noisy signals;
+- **Rednaz** in Brazil, whose careful testing on a battery-powered Raspberry Pi 4 made OFFgrid-SDR work on it, DRM and DAB sound included, and who wrote the [Raspberry Pi setup guide](raspberry-pi-setup.md);
+- **Jan van Katwijk**, whose off-air recordings from St Petersburg let DRM+ play a real station for the first time;
 - **zest0618-glitch**, who tested the RTL-SDR Blog V4L;
 - **Alessandro, IK4PKL**, whose request led to ADS-B, and who tested it on his RSP1B.
 
@@ -243,7 +255,8 @@ OFFgrid-SDR is built on the work of others:
 - [**welle.io**](https://github.com/AlbrechtL/welle.io) by Albrecht Lohofener and contributors: OFFgrid-SDR's DAB receiver uses its tables, from the DAB standard (ETSI EN 300 401), and follows its methods. GPL 2 or later.
 - [**Dream**](https://github.com/Drm-tools/dream), the open-source DRM receiver by Volker Fischer (Technische Universität Darmstadt) and contributors: OFFgrid-SDR's DRM receiver uses Dream's tables and follows its methods, from the DRM standard (ETSI ES 201 980). GPL 2 or later.
 - [**libdrmplus**](https://github.com/Opendigitalradio/qt-drmplus) by OpenDigitalRadio: OFFgrid-SDR's DRM+ (mode E) receiver uses its pilot and reference tables, and was checked against it as an independent receiver. LGPL 2.1 or later.
-- [**sstv.org.uk**](https://sstv.org.uk/docs/drm/modes/e/), whose published DRM mode E sample, from an independent transmitter, was the signal the DRM+ receiver was checked on.
+- [**sstv.org.uk**](https://sstv.org.uk/docs/drm/modes/e/), whose published DRM mode E sample, from an independent transmitter, was the signal the DRM+ receiver was first checked on.
+- **Jan van Katwijk**'s off-air recordings of Avtoradio and Comedy Radio, St Petersburg (2019): the real DRM+ station whose xHE-AAC and AAC sound OFFgrid-SDR was checked on.
 - The **SAME** alert format follows the published US rules (47 CFR 11.31) and the National Weather Service's directive. County names are from the **US Census Bureau**'s FIPS codes, as kept in [**kjhealy/fips-codes**](https://github.com/kjhealy/fips-codes).
 - **Fraunhofer IIS**'s reference Journaline decoder (in Dream's source, GPL 2 or later), which OFFgrid-SDR's own Journaline decoder follows.
 - The demo's DRM jingle is an original tune written for OFFgrid-SDR, encoded once with [**FAAC**](https://github.com/knik0/faac)'s DRM encoder, its xHE-AAC and DAB+ versions with libxaac's encoder, and its MP2 version with [FFmpeg](https://ffmpeg.org). None of these encoders is in OFFgrid-SDR: only what they made.
@@ -251,8 +264,10 @@ OFFgrid-SDR is built on the work of others:
 - **WSPR** was created by **Joe Taylor, K1JT**. OFFgrid-SDR's WSPR decoder follows the published protocol, checked against the encoder in [**WsprryPi**](https://github.com/JamesP6000/WsprryPi).
 - [**acarsdec**](https://github.com/TLeconte/acarsdec) by Thierry Leconte, whose method of demodulating ACARS OFFgrid-SDR's own decoder follows.
 - [**dumpvdl2**](https://github.com/szpajder/dumpvdl2) by Tomasz Lemiech, and its [**libacars**](https://github.com/szpajder/libacars): OFFgrid-SDR's own VDL2 decoder follows the VDL Mode 2 standard, with dumpvdl2 as the reference it was checked against on a real recording. No dumpvdl2 code is used.
+- [**dumphfdl**](https://github.com/szpajder/dumphfdl) by Tomasz Lemiech: OFFgrid-SDR's HFDL receiver follows its framing (the preamble, frame kinds, descrambler, deinterleaver and code) and reads the PDUs as it does; its ground station table is dumphfdl's. GPL 3 or later.
+- [**RS**](https://github.com/rs1729/RS) by rs1729 (Zilog80), the radiosonde decoders: OFFgrid-SDR's RS41 receiver reads the frame as its rs41mod does (the scrambling, the Reed-Solomon layout, the sub-frames and the temperature from the calibration). GPL 3.
 - **SDRplay**'s published *SDRconnect WebSocket API* specification, which OFFgrid-SDR's network input follows. No SDRplay code is used.
-- [**rtl_433**](https://github.com/merbanan/rtl_433) by Benjamin Larsson and its many contributors (Christian W. Zuckschwerdt, Tommy Vestermark and others): OFFgrid-SDR's ISM decoder is ported from its pulse detection, slicers, device formats and pulse analyser, and was tested against the recordings in [**rtl_433_tests**](https://github.com/merbanan/rtl_433_tests). GPL 2 or later. Its licence and a note on the port are in the `licenses/rtl_433` folder.
+- [**rtl_433**](https://github.com/merbanan/rtl_433) by Benjamin Larsson and its many contributors (Christian W. Zuckschwerdt, Tommy Vestermark and others): OFFgrid-SDR's ISM decoder is ported from its pulse detection, slicers, device formats and pulse analyser, and was tested against the recordings in [**rtl_433_tests**](https://github.com/merbanan/rtl_433_tests). The utility meters' formats (Wireless M-Bus, Itron ERT, Neptune R900) are ported from it too. GPL 2 or later. Its licence and a note on the port are in the `licenses/rtl_433` folder.
 - **ADS-B** follows the published Mode S and ADS-B standards (ICAO Annex 10, RTCA DO-260), checked against the worked examples in **Junzi Sun**'s [*The 1090 MHz Riddle*](https://mode-s.org/decode/).
 - **APRS** was created by **Bob Bruninga, WB4APR**. OFFgrid-SDR's APRS decoder follows the published AX.25 and APRS specifications, and the Mic-E format published by **TAPR**.
 - **AIS** follows the ITU's published standard (ITU-R M.1371), checked against the examples in Eric S. Raymond's [**AIVDM/AIVDO protocol decoding**](https://gpsd.gitlab.io/gpsd/AIVDM.html) guide for gpsd.
