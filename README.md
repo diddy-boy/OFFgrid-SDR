@@ -23,7 +23,7 @@ Weather balloons, aircraft over the oceans, utility meters, and DRM+ playing a r
   - more **tyre sensors** (Hyundai and Kia, Mazda and Fiat, Nissan, Honda, BMW and Mini, Subaru, GM, Steelmate);
   - more **weather stations and thermometers** (Cotech, Eurochron, Globaltronics from Lidl and Aldi, Conrad, Esperanza, ThermoPro meat thermometers);
   - **alarm sensors** (Kerui, Honeywell ActivLink, Visonic PowerCode, Yale).
-- **DRM+ now plays a real station.** Checked for the first time on off-air recordings of **Avtoradio** and **Comedy Radio** in St Petersburg: every audio frame decoded, in xHE-AAC and AAC, with the station text. Two bugs the demo had hidden were found and fixed on the way. (Thanks to **Jan van Katwijk** for the recordings.)
+- **DRM+ now plays real stations.** Checked for the first time on off-air recordings from three transmitters: **Avtoradio** and **Comedy Radio** in St Petersburg (xHE-AAC and AAC), a **BBC** trial (BBC Radio nan Gàidheal), and **Brazil's trial** in Brasília (Jazz Radio on 4-QAM, Surround Radio on 16-QAM). Every station's name, text and sound came through. Three bugs the demo had hidden were found and fixed on the way. (Thanks to **Jan van Katwijk** for the recordings.)
 - **DRM decodes in about half the time** (DRM+ in about 40%), with exactly the same results, so DRM+ no longer drops out on a laptop and short-wave DRM has more room on a Raspberry Pi.
 - **Raspberry Pi 4:** DRM and DAB sound now play (the Pi's browser ran out of room for the sound decoders), the DAB demo is much lighter, and there's a new **[Raspberry Pi setup guide](raspberry-pi-setup.md)**. (Thanks to **Rednaz** for the guide and his careful testing.)
 - **The demo keeps decoding in a background tab**, as a real stick always has.
