@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OFFgrid-SDR</title>
-<meta name="offgrid-version" content="3.6"><meta name="offgrid-date" content="2026-12-14"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
+<meta name="offgrid-version" content="3.7"><meta name="offgrid-date" content="2026-12-24"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a18'/%3E%3Cg fill='none' stroke='%23ffb000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 25 23 58M32 25 41 58M26.5 45h11M25 52h14'/%3E%3Cpath d='M24.5 13.5a10.5 10.5 0 0 0 0 15M39.5 13.5a10.5 10.5 0 0 1 0 15' opacity='.85'/%3E%3Cpath d='M17.5 7a20 20 0 0 0 0 28M46.5 7a20 20 0 0 1 0 28' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='32' cy='21' r='4.5' fill='%23ffb000'/%3E%3C/svg%3E">
 <!-- Fully self-contained: fonts (IBM Plex, Barlow, Share Tech Mono: SIL OFL 1.1), radio libraries (Apache 2.0), FT8 (MIT), RNNoise (BSD / Apache 2.0), LAME (LGPL), FAAD2 (GPL 2 or later), libxaac (Apache 2.0) and pl_mpeg's MP2 decoder (MIT) are embedded below. No network access needed. -->
 <style>
@@ -1391,6 +1391,66 @@
     .app.conslim .tb-vol{flex:0 0 auto; min-width:0;} .app.conslim .tb-vol input{width:88px; min-width:0;}
     .app.conslim .tb-vol > span, .app.conslim .tb-vol output{display:none;}
   }
+
+  /* =====================================================================================================
+     UI polish trial (one-off): status-light contrast, keypad key, 1024x600 tidy-ups, friendlier empty
+     scope, and an optional interface size (Settings -> Display).
+     ===================================================================================================== */
+  /* 1. status lights: readable when off (were near-invisible), slightly larger */
+  .topbar .badges .badge:not(.on):not(.litebtn):not(.netbadge){
+    color:color-mix(in srgb, var(--vfd) 46%, #000); border-color:color-mix(in srgb, var(--vfd) 30%, #000);}
+  .topbar .badges .badge{font-size:.7rem; padding:1px 4px;}
+  .topbar .badges .badge.netbadge{font-size:.62rem; padding:0 4px;}
+  @media (max-width:1280px){ .topbar .badges .badge{font-size:.64rem; padding:1px 3px;} }   /* (narrow readouts: the original size, so LOCK is not clipped) */
+  /* 2. the keypad key: a screen-style key set inside the glass, not a chassis key hanging over the bezel */
+  .topbar .tb-freq > .kpadbtn{left:8px; background:transparent; box-shadow:none; border-radius:5px;
+    color:color-mix(in srgb, var(--vfd) 75%, #000); border:1px solid color-mix(in srgb, var(--vfd) 38%, transparent);}
+  .topbar .tb-freq > .kpadbtn:hover, .topbar .tb-freq > .kpadbtn[aria-expanded="true"]{
+    color:var(--vfd); background:color-mix(in srgb, var(--vfd) 12%, transparent); border-color:var(--vfd-dim);}
+  /* 3. small screens (1024 x 600): the band name keeps a readable width, and the band note wraps instead of cutting off */
+  @media (max-width:1180px){ .scopebar .title{flex:1 1 14em; min-width:min(14em, 100%);} }
+  @media (max-width:1180px){   /* (where the bar has to wrap: the band name and title on the first row, all the keys a tidy second row across the full width) */
+    .scopebar .specbtns{display:contents;}
+    .scopebar .sbbreak{display:block; flex:1 1 100%; height:0; order:1;}
+    .scopebar .specbtns > .idbtn, .scopebar .specbtns > .dispwrap, .scopebar .idwrap, .scopebar .sidebtn{order:2; flex:1 1 0; min-width:0;}
+    .scopebar .specbtns .idbtn, .scopebar .idwrap > .idbtn, .scopebar .sidebtn{width:100%; white-space:nowrap; padding-left:4px; padding-right:4px;}
+  }
+  #chipsTitle{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.3;}
+  /* 4. the scope before power-on: say what is happening and offer the key right there */
+  .idle{color:#8a928c;}
+  .idlebox{display:grid; justify-items:center; gap:10px; max-width:44ch;}
+  .idlehead{font:600 1.15rem/1.2 var(--ui); color:#b6beb8; letter-spacing:.02em;}
+  .scope .idle .idlego{pointer-events:auto; margin-top:6px; padding:9px 20px; font:600 .95rem/1 var(--ui); letter-spacing:.03em;
+    color:var(--vfd) !important; background:rgba(var(--vfd-rgb),.07) !important; border:1px solid var(--vfd-dim); border-radius:6px; box-shadow:none; cursor:pointer;
+    text-shadow:0 0 6px rgba(var(--vfd-rgb),.35);}
+  .scope .idle .idlego:hover{background:rgba(var(--vfd-rgb),.16) !important; border-color:var(--vfd);}
+  /* 5. interface size (Settings -> Display): off by default; for 4K screens run at 100% */
+  html[data-uiscale="125"]{--uiz:1.25;} html[data-uiscale="150"]{--uiz:1.5;} html[data-uiscale="175"]{--uiz:1.75;} html[data-uiscale="200"]{--uiz:2;}
+  html[data-uiscale]{zoom:var(--uiz);}
+  html[data-uiscale] .app{height:calc(100dvh / var(--uiz));}
+
+  /* ---- polish round 2 ---- */
+  /* memories: only the stored ones and the first free slots, unless "Show all" is on */
+  .memmore{display:block; width:auto; margin-top:6px; padding:6px 8px; font-size:.8rem; color:var(--ink-dim); background:transparent; box-shadow:none; border-style:dashed;}
+  .memmore:hover{background:var(--plate-hi); border-style:solid; color:var(--ink);}
+  .memmore[hidden]{display:none;}
+  /* the Panels key: a real key, not a ghost */
+  .app .panelsrow #panelsBtn{border-style:solid !important; color:var(--ink) !important;
+    border-color:color-mix(in srgb, var(--acc-deep) 55%, var(--edge-hi)) !important; background:color-mix(in srgb, var(--plate) 80%, var(--plate-hi)) !important;}
+  .app .panelsrow #panelsBtn:hover{background:var(--plate-hi) !important;}
+  /* keys that are not available (mode keys, Mute while the receiver is off): dim but readable */
+  .topbar #modeBar button:disabled, .topbar #modeBar button.dim, .modebar button.dim{opacity:.66;}
+  .tb-audio #muteBtn:disabled{opacity:.6;}
+  /* the keys hint on the empty scope */
+  .idlekeys{margin-top:4px; font:400 .8rem/1.4 var(--digits); color:#7c847e; letter-spacing:.01em;}
+
+  /* a 1366 x 768 screen in full screen: the rail ran 35 px too tall (the Mono key was cut off), so the 760 px compact sizes now start at 800 px */
+  @media (min-height:761px) and (max-height:800px) and (min-width:901px){
+    .tb-power{width:60px; height:56px; margin:10px 0 4px; font-size:.66rem; gap:4px;}
+    .topbar #modeBar button{height:31px;}
+    .tb-mode{gap:8px; padding-top:6px;}
+    .topbar #stereoBar button, .topbar .bwbadge{height:26px;}
+  }
 </style>
 </head>
 <body>
@@ -1469,7 +1529,7 @@
       </div>
     </div>
     <div class="tb-audio">
-      <button id="muteBtn" disabled>Mute</button>
+      <button id="muteBtn" disabled title="Mute the sound (available once the receiver is on; shortcut: M)">Mute</button>
       <label class="tb-vol" title="Volume"><span>Vol</span><input type="range" id="volSlider" min="0" max="100" step="1" aria-label="Volume"><output id="volOut">70</output></label>
     </div>
     <div class="tb-tools">
@@ -1485,7 +1545,7 @@
   <section class="scope" aria-label="Spectrum and waterfall">
     <div class="scopebar">
       <span class="bandbanner" id="bandBanner">FM BROADCAST BAND</span>
-      <span class="title" id="viewTitle">FM broadcast</span>
+      <span class="title" id="viewTitle">FM broadcast</span><span class="sbbreak" aria-hidden="true"></span>
       <span class="specbtns">
         <span class="dispwrap">
           <button class="idbtn" id="dispBtn" aria-haspopup="true" aria-expanded="false" title="Waterfall display: contrast (Range), noise floor (Floor) and speed">Display ▾</button>
@@ -1779,7 +1839,7 @@
         <canvas id="faxCanvas" width="603" height="330" title="Click where the chart's left edge should be to line it up"></canvas>
         <div class="faxfoot"><select id="faxStation" aria-label="Weather fax station"></select><span id="faxHint"></span></div>
       </div>
-      <div class="idle" id="idleMsg">Power on to start the waterfall. Click anywhere on it to tune there, or close to the tuning line to step one channel.</div>
+      <div class="idle" id="idleMsg"><div class="idlebox"><div class="idlehead">The receiver is off</div><div><span id="idleHow">Connect your receiver, then press Power on to start the waterfall.</span> Click anywhere on it to tune there, or close to the tuning line to step one channel.</div><button type="button" class="idlego" id="idleGo">⏻ Power on</button><div class="idlekeys">Type a number to enter a frequency · ← → step · M mute · ? help</div></div></div>
     </div>
     </div>
   </section>
@@ -1855,6 +1915,7 @@
         <span class="hint" id="memHint">Tap a memory to recall it.</span>
       </div>
       <div class="mem" id="memGrid"></div>
+      <button type="button" class="memmore" id="memMore" hidden aria-expanded="false"></button>
     </details>
 
     <details class="plate fold sec sec-mon" id="monFold">
@@ -2033,6 +2094,15 @@
           <small>The frequency, meter, buttons and spectrum line take this colour.</small></label>
         <label class="check"><input type="checkbox" id="glowChk"> <b>Glow</b>: the display glows, like a vacuum-fluorescent display behind tinted glass</label>
         <small>The digits and meter glow softly and the readout's glass takes a tint of the display colour. Always on with VFD.</small>
+        <label class="field">Interface size
+          <select id="uiScaleSel">
+            <option value="100">Normal (the default)</option>
+            <option value="125">Large: 125%</option>
+            <option value="150">Larger: 150%</option>
+            <option value="175">175%</option>
+            <option value="200">Largest: 200%, for a 4K screen run at 100%</option>
+          </select>
+          <small>Scales the whole panel. Only needed if the controls look small on a very large or high-resolution screen. Saved on this computer.</small></label>
         <label class="field">Waterfall colours
           <select id="wfColSel">
             <option value="classic">Classic (the default): blue, cyan, yellow, red</option>
@@ -2145,13 +2215,16 @@
           <small>MW: 9 kHz in Europe, Africa, Asia and Oceania, and 10 kHz in the Americas.</small></label>
     </div>
 
-    <p class="note">
+    <details class="plate fold sec sec-set" id="helpFold">
+      <summary><span>Quick help</span></summary>
+      <p class="note">
       Click the frequency display to type a new frequency. Waterfall: click anywhere to tune there (a signal is tuned exactly), or click close to the tuning line to step one channel. Shift-click tunes to the exact spot. The mouse wheel steps one channel per notch.
       Keys: ← → step, Shift + ← → seek, M mute. Seek stops on the first channel whose S/N is above the squelch level. With squelch fully open, it stops at 10 dB S/N.
       MW and the SW metre bands are shown whole: the stick parks on the middle of the band and tuning moves only the demodulator.
       Fully self-contained: runs offline, no internet needed. Try index.html?demo for simulated stations without a stick.
       An RTL-SDR stick needs Chrome, Edge or Opera (WebUSB); SDRconnect, and a stick on another computer through rtl_tcp, work in any browser. For MW and SW, use a long wire or HF antenna.
     </p>
+    </details>
   </aside>
 </div>
 
@@ -2204,6 +2277,17 @@
     <div class="updrow"><a class="cwbtn" id="bugBtn" href="https://github.com/diddy-boy/OFFgrid-SDR/issues/new" target="_blank" rel="noopener">Report a problem</a>
       <span>Opens a new issue on GitHub (a free GitHub account is needed). Nothing is sent from here: say what happened, and attach a diagnostics file only if you want to.</span></div>
     <div class="updlink">Project page: <a href="https://github.com/diddy-boy/OFFgrid-SDR" target="_blank" rel="noopener">github.com/diddy-boy/OFFgrid-SDR</a> (new versions, the README and the offline guide)</div>
+    <h3>New in 3.7</h3>
+    <ul>
+      <li><b>DRM pictures and news pages follow the programme you're listening to:</b> on a station with several programmes, each programme's SlideShow and Journaline are its own. Until now the first SlideShow in the multiplex was shown whichever programme played, so one programme's pictures appeared (and were kept) under another's name; and a picture described only now and then (as stations that describe their programmes in turn do) could never arrive whole. Found while testing with a DRM+ station carrying three programmes, which now plays through an hour with nothing lost: sound, text, all its Journaline pages and its pictures. The demo's OFFgrid Trio (11.800 MHz) now has a picture for OFFgrid Two alone, to show it.</li>
+      <li><b>SDRconnect and rtl_tcp keep decoding in a background tab</b>, as a USB stick always has: muted on ISM behind another tab, say, and every sensor is still heard. Until now Chrome slowed the timer that paces their samples in a hidden tab, so nothing was decoded until the tab was shown again (the demo had this fixed in 3.6; the network sources were left out).</li>
+      <li><b>ISM's Undecoded list reads cheap thermometers' signals right:</b> in pulse position coding (every pulse the same, the gaps the bits), one stray pulse made the analyser take it for pulse width, and show rows of nothing but 0s. It now sets the odd pulse aside, so the bits, and the rtl_433 flex line beside them, are the sensor's own.</li>
+      <li><b>A friendlier start:</b> before Power on, the waterfall says the receiver is off and what Power on will do with the device chosen in Settings → Device (plug in the RTL-SDR stick, or connect to SDRconnect or rtl_tcp at its address), with its own <b>Power on</b> key right there and the main keyboard shortcuts.</li>
+      <li><b>Interface size</b> (Settings → Display): 125% to 200%, for a very large or high-resolution screen (200% for a 4K screen run at 100%). Sizes too big for the window are greyed out, and a size that no longer fits (a laptop away from its big screen, say) steps down to the largest that does, until there's room again.</li>
+      <li><b>Memories:</b> the stored ones and a row or two of free slots, not all of them at once; <b>Show all</b> for the rest.</li>
+      <li><b>Small screens:</b> the spectrum bar's keys wrap to a tidy second row only where they have to (below 1180 px wide), the band name keeps a readable width and its note wraps instead of being cut off; on a 1366 × 768 screen in full screen, the left rail fits (the Mono key was cut off).</li>
+      <li><b>Easier to read:</b> the status lights (SQ, ST, DS and the rest) can be read when they're off; keys that aren't available yet (the mode keys and Mute before Power on) are dimmed but readable; the keypad key sits inside the frequency display; the Panels key looks like a key; and the side panel's Quick help notes fold away.</li>
+    </ul>
     <h3>New in 3.6</h3>
     <ul>
       <li><b>Radiosondes: the weather balloons</b> (the new <b>Sondes</b> key on the ISM tab, More → Sondes from anywhere, or AUTO on 400–406 MHz). Most weather services launch a balloon twice a day (about 11:15 and 23:15 UTC) carrying a Vaisala RS41 sonde, which sends its position, height, speed and temperature once a second for two or three hours, up to its burst at 25–35 km and down on its parachute. Every RS41 in view is read at once: 2.4 MHz of the band with a stick (tune to where your local sondes are), the whole 400.15–406 MHz through SDRconnect (6 MHz). Each is listed with its height, climb, distance and bearing, its temperature once its calibration has come in (within a minute), whether it has burst, and, coming down, a rough guess at where it will land; Map shows each one's track and that spot. Its frames are checked by their CRCs and put right by their Reed-Solomon code. Other sondes (Graw DFM, Meteomodem M10/M20, iMet, Lockheed LMS6) aren't read yet. In the demo: two RS41s near 403 MHz, one rising and one coming down.</li>
@@ -4402,10 +4486,18 @@ function ismAnalyse(p) {
   hp.sort((a, b) => a.mean - b.mean); hg.sort((a, b) => a.mean - b.mean); if (hp.length && hp[0].mean === 0) hp.shift();
   // (a lone pulse far longer than the rest (a carrier before it, or two run together): not a width of the coding)
   while (hp.length >= 3 && hp[hp.length - 1].count <= 2 && hp[hp.length - 1].mean > 3 * hp[hp.length - 2].mean) hp.pop();
+  // (from 3.7: one or two odd pulses (a blip in a fade, a pulse cut short) beside a single width that all the rest have:
+  //  noise, not a second width of the coding. Left in, they made a pulse position signal (every pulse the same, the
+  //  gaps the bits, as most cheap thermometers) read as pulse width, and sliced to rows of nothing but 0s or 1s)
+  const rare = b => b.count <= 2 && b.count < 0.03 * N;
+  if (hp.length >= 2 && hg.length >= 2 && hp.filter(b => !rare(b)).length === 1) { const keep = hp.filter(b => !rare(b)); hp.length = 0; hp.push(...keep); }
   const fsk = !!p.fsk, M = fsk ? "FSK_" : "OOK_", u = x => Math.round(x * us), top = hg.length ? u(hg[hg.length - 1].max + 1) : 0;
   let d = null, coding = "";
   if (hp.length === 1 && hg.length === 1) coding = "unmodulated (a preamble, or just a carrier)";
-  else if (hp.length === 1 && hg.length > 1) { coding = "pulse position (fixed pulse)"; d = { mod: "OOK_PPM", short: u(hg[0].mean), long: u(hg[1].mean), gap: u(hg[1].max + 1), reset: top }; }
+  else if (hp.length === 1 && hg.length > 1) { coding = "pulse position (fixed pulse)";
+    // (the gaps of a 0 and a 1: the two narrowest of those that come often; a stray gap or two left out the same way)
+    const hgo = hg.filter(b => !rare(b)), g0 = hgo.length >= 2 ? hgo[0] : hg[0], g1 = hgo.length >= 2 ? hgo[1] : hg[1];
+    d = { mod: "OOK_PPM", short: u(g0.mean), long: u(g1.mean), gap: u(g1.max + 1), reset: top }; }
   else if (hp.length === 2 && hg.length === 1) { coding = "pulse width (fixed gap)"; d = { mod: M + "PWM", short: u(hp[0].mean), long: u(hp[1].mean), reset: top }; }
   else if (hp.length === 2 && hg.length === 2 && hpg.length === 1) { coding = "pulse width (fixed period)"; d = { mod: M + "PWM", short: u(hp[0].mean), long: u(hp[1].mean), reset: top }; }
   else if (hp.length === 2 && hg.length === 2 && hpg.length === 3) { coding = "Manchester"; d = { mod: M + "MC_ZEROBIT", short: u(Math.min(hp[0].mean, hp[1].mean)), long: 0, reset: top }; }
@@ -6985,16 +7077,30 @@ function drmNmlParse(id, ot, p) {
 }
 function drmTextCrc(b, n) { let c = 0xffff; for (let i = 0; i < n; i++) { c ^= b[i] << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff; } return c ^ 0xffff; }
 let drmSl = null, drmSlKey = "", drmJl = null, drmJlKey = "";
+// (3.7) which SlideShow or Journaline to decode: the one the chosen programme carries (the SDC links each data application to
+// a service by its short ID). Without one of its own: a data service's (a SlideShow sent as a service by itself), but never
+// another programme's, so one station's pictures aren't shown, and kept, under another's name (found with a real three-
+// programme multiplex: the SlideShow of the third showed while listening to the first). No programme chosen (a data-only
+// station): the first, as before
+// (the station's data applications as gathered across windows, not only those in this window's description: a station
+// that describes its services in turn (the demo's trio does, one a super frame) names a programme's SlideShow in some
+// windows only, and its packets in the others were passed over, so its pictures never came whole)
+function drmAppFor(r, type) {
+  const seen = new Map(drmSvc.dapps); for (const a of r.dataApps || []) seen.set(a.shortId + ":" + a.app + ":" + a.stream + ":" + a.packetId, a);
+  const apps = [...seen.values()].filter(a => a.packet && a.domain === 1 && a.app === type).sort((a, b) => a.shortId - b.shortId); if (!apps.length) return null;
+  if (r.selService === undefined) return apps[0];
+  return apps.find(a => a.shortId === r.selService) || apps.find(a => !drmSvc.audios[a.shortId]) || null;
+}
 function drmJlFeed(r, all) {
-  const app = (r.dataApps || []).find(a => a.packet && a.domain === 1 && a.app === 0x44a); if (!app || !r.mux || !all) return;
-  const key = (r.label || "") + ":" + app.stream + ":" + app.packetId; if (key !== drmJlKey) { drmJlKey = key; drmJl = new DrmJournaline(app); self.postMessage({ jlReset: r.label || "" }); }
+  const app = drmAppFor(r, 0x44a); if (!app) drmJlKey = ""; if (!app || !r.mux || !all) return;
+  const key = (r.label || "") + ":" + app.shortId + ":" + app.stream + ":" + app.packetId; if (key !== drmJlKey) { drmJlKey = key; drmJl = new DrmJournaline(app); self.postMessage({ jlReset: r.label || "" }); }
   let off = 0; for (let s = 0; s < r.mux.streams.length; s++) off += r.mux.streams[s][0];
   for (let s = 0; s < app.stream; s++) off += r.mux.streams[s][1];
   const n = r.mux.streams[app.stream] ? r.mux.streams[app.stream][1] : 0; if (n) drmJl.frame(all.subarray(off, off + n));
 }
 function drmSlideFeed(r, all) {
-  const app = (r.dataApps || []).find(a => a.packet && a.domain === 1 && a.app === 2); if (!app || !r.mux || !all) return;
-  const key = (r.label || "") + ":" + app.stream + ":" + app.packetId; if (key !== drmSlKey) { drmSlKey = key; drmSl = new DrmSlides(app); }
+  const app = drmAppFor(r, 2); if (!app) drmSlKey = ""; if (!app || !r.mux || !all) return;      // (none for this programme: the next one starts afresh, its pictures sent again)
+  const key = (r.label || "") + ":" + app.shortId + ":" + app.stream + ":" + app.packetId; if (key !== drmSlKey) { drmSlKey = key; drmSl = new DrmSlides(app); }
   let off = 0; for (let s = 0; s < r.mux.streams.length; s++) off += r.mux.streams[s][0];       // (parts A first, then B)
   for (let s = 0; s < app.stream; s++) off += r.mux.streams[s][1];
   const n = r.mux.streams[app.stream] ? r.mux.streams[app.stream][1] : 0; if (n) drmSl.frame(all.subarray(off, off + n));
@@ -7073,8 +7179,8 @@ function faadFor(a) {                     // (re)started when the audio settings
 }
 // (from 3.0) the station's services, gathered across windows (its names and audio entries arrive over several seconds),
 // and the one chosen: drmSvc.want, the page's choice by short ID; none, the first audio service, as before
-const drmSvc = { want: null, cur: undefined, ids: new Set(), fac: {}, labels: {}, audios: {}, apps: {} };
-function drmSvcReset() { Object.assign(drmSvc, { cur: undefined, ids: new Set(), fac: {}, labels: {}, audios: {}, apps: {} }); }
+const drmSvc = { want: null, cur: undefined, ids: new Set(), fac: {}, labels: {}, audios: {}, apps: {}, dapps: new Map() };
+function drmSvcReset() { Object.assign(drmSvc, { cur: undefined, ids: new Set(), fac: {}, labels: {}, audios: {}, apps: {}, dapps: new Map() }); }
 function drmFresh() { lastId = -Infinity; xst = {}; xpair = {}; apair = {}; Object.assign(drmTxt, { buf: [], segs: new Map(), toggle: -1, label: null, station: null }); }
 function drmServices(r) {
   const S = drmSvc;
@@ -7085,7 +7191,7 @@ function drmServices(r) {
     for (const F of r.frames) S.fac[F.shortId] = { serviceId: F.serviceId, lang: F.lang, data: F.data };
   }
   Object.assign(S.labels, r.labels || {}); Object.assign(S.audios, r.audios || {});
-  for (const a of r.dataApps || []) S.apps[a.shortId] = a;
+  for (const a of r.dataApps || []) { S.apps[a.shortId] = a; S.dapps.set(a.shortId + ":" + a.app + ":" + a.stream + ":" + a.packetId, a); }   // (3.7: every one kept, for drmAppFor)
   // (the services are those the FAC announces, one a frame in turn: a data application described in the SDC without being
   //  announced (a programme's own SlideShow, say) belongs to the programme, not a service of its own)
   const facIds = Object.keys(S.fac).map(Number);
@@ -10431,7 +10537,9 @@ function drmDemoSignal(opt = {}) {
       for (let i = 0; i < g.length; i += PL) { const d = g.slice(i, i + PL), first = i === 0, last = i + PL >= g.length, pad = d.length < PL;
         const body = pad ? [d.length, ...d, ...new Array(PL - 1 - d.length).fill(0)] : d, h = (first ? 0x80 : 0) | (last ? 0x40 : 0) | (1 << 4) | (pad ? 0x08 : 0) | (jci++ & 7);
         const q = [h, ...body]; const c = crc16(q, q.length); jpk.push(Uint8Array.from([...q, c >> 8, c & 255])); } }
-    if (trio) slidePk = jpk;                       // (the trio: its news service, the Journaline pages alone)
+    // (the trio: its news service's Journaline pages, and from 3.7 a SlideShow that is OFFgrid Two's alone (linked to that
+    //  programme in its description), the two taking turns packet by packet: OFFgrid One must show no picture)
+    if (trio) { const mix = []; for (let i = 0; i < Math.max(pk.length, jpk.length); i++) { if (i < pk.length) mix.push(pk[i]); if (i < jpk.length) mix.push(jpk[i]); } slidePk = mix; }
     else if (!xhe) slidePk = slidePk.concat(jpk);      // (the AAC station only: the xHE-AAC station's description has no room for a second entry)
   }
   // the SDC: the multiplex description (type 0), the label (type 1), the audio settings (type 9: AAC, mono, 24 kHz)
@@ -10444,7 +10552,8 @@ function drmDemoSignal(opt = {}) {
     const lab = (sh, t) => { const b = new TextEncoder().encode(t); put(b.length, 7); put(0, 1); put(1, 4); put(sh, 2); put(0, 2); b.forEach(c => put(c, 8)); };
     if (trio) {
       put(9, 7); put(0, 1); put(0, 4); put(0, 2); put(1, 2); put(0, 12); put(lenA, 12); put(0, 12); put(lenB, 12); put(0, 12); put(lenData, 12);
-      if (variant < 2) { lab(variant, trio.labels[variant]); xheAudio(variant, variant); }
+      if (variant < 2) { lab(variant, trio.labels[variant]); xheAudio(variant, variant);
+        if (variant === 1) { put(4, 7); put(0, 1); put(5, 4); put(1, 2); put(2, 2); put(1, 1); put(1, 1); put(0, 2); put(1, 4); put(PL, 8); put(0, 5); put(2, 11); } }   // (OFFgrid Two's SlideShow: packet ID 0 in the data stream)
       else { lab(2, trio.labels[2]); put(4, 7); put(0, 1); put(5, 4); put(2, 2); put(2, 2); put(1, 1); put(1, 1); put(1, 2); put(1, 4); put(PL, 8); put(0, 5); put(0x44a, 11); }
     } else {
     if (!ex) { put(3, 7); put(0, 1); put(0, 4); put(0, 2); put(0, 2); put(0, 12); put(lenBytes, 12); }                     // type 0: one stream, part B only
@@ -13239,8 +13348,10 @@ let demoGen = null;
 // (From 3.0 to 3.5 in the self-test only, so it could run while other work was on screen. From 3.6 in every demo: with a
 // real stick (whose samples come as fast as it sends them, not by a timer) decoding always carried on in a hidden tab,
 // and the demo now does the same. Real sticks are unchanged.)
+// (From 3.6 also for SDRconnect and rtl_tcp, which feed the radio through the same simulated stick, paced the same way:
+// with the demo alone on the worker's clock, a hidden tab on an RSP or a networked stick lost its samples and decoded
+// nothing until shown again, while a USB stick carried on. Seen on ISM through SDRconnect.)
 window.__stClock = (() => {
-  if (!window.__sdrDemo) return null;
   try {
     const w = new Worker(URL.createObjectURL(new Blob(["onmessage = e => setTimeout(() => postMessage(e.data[0]), e.data[1]);"], { type: "text/javascript" })));
     let n = 0; const due = new Map();
@@ -14018,6 +14129,8 @@ function devChooserBuild(box) {
   }, 1000);
 })();
 function devChooserSync() { for (const b of [el.suDevice, el.setDevice]) if (b && b.__sync) b.__sync(); sdrcRender(); if (typeof panAvail === "function" && el.panBtn) panAvail(); }
+// (from 3.7: the chosen device and its address, for the empty waterfall's "press Power on" line, outside this module)
+window.__devInfo = () => ({ source: state.source || "rtl", sdrcAddr: state.sdrcAddr || "", tcpAddr: state.tcpAddr || "" });
 // (a change of source: saved; if the radio is on, it's switched off; the radio object is made afresh for the new source)
 async function devSourceSet(v) {
   // (from 2.5: the user's own choice ends any stand-in for this session, and the next Power on uses exactly the device chosen,
@@ -14027,10 +14140,10 @@ async function devSourceSet(v) {
   if ((state.source || "rtl") === v) { saveStateNow(); devChooserSync(); return; }     // (the device standing in, chosen: now the choice, saved)
   if (running) await powerToggle(); state.source = v; radio = null; if (v !== "sdrconnect") { try { sdrc.ws && sdrc.ws.close(); } catch { } sdrc.status = "off"; }
   if (v !== "rtltcp") tcpStop(); if (typeof panAvail === "function" && el.panBtn) panAvail();
-  saveStateNow(); diagEv("source", { source: v }); devChooserSync(); renderBias(); sdrcRender(); loadBandGain();     // (sdrcRender: LITE and the span switch shown or hidden at once; from 3.0, that device's own gain for this band)
+  saveStateNow(); diagEv("source", { source: v }); devChooserSync(); renderBias(); sdrcRender(); loadBandGain(); window.__idleSync?.();     // (sdrcRender: LITE and the span switch shown or hidden at once; from 3.0, that device's own gain for this band)
   setStatus(v === "sdrconnect" ? "SDRconnect selected: enter its address, then Test or Connect" : v === "rtltcp" ? "rtl_tcp selected: enter the address of websockify on the computer with the stick, then Test or Power on" : "RTL-SDR selected: press Power on to use the USB stick");
 }
-setTimeout(() => { for (const b of [el.suDevice, el.setDevice]) devChooserBuild(b); sdrcHistRender(); tcpHistRender(); devChooserSync(); // (the noise filter panel dimmed, with a note, where the filters aren't applied: DAB, DRM, wideband FM and the digital modes)
+setTimeout(() => { for (const b of [el.suDevice, el.setDevice]) devChooserBuild(b); sdrcHistRender(); tcpHistRender(); devChooserSync(); window.__idleSync?.(); // (the noise filter panel dimmed, with a note, where the filters aren't applied: DAB, DRM, wideband FM and the digital modes)
 function noiseBoxRender() { if (!el.noiseBox) return; const part = !noiseFiltersOn() && cleanFiltersOn(), off = !noiseFiltersOn() && !part; const m = state.modes[state.band];
   for (const r of el.noiseBox.querySelectorAll(".nrow")) { const lab = (r.querySelector(".nlab") || {}).textContent || ""; const dim = part && !/^(Hum|Blanker)/.test(lab.trim());
     r.style.opacity = dim ? 0.4 : ""; r.style.pointerEvents = dim ? "none" : ""; }
@@ -19896,6 +20009,15 @@ function renderMems() {
     b.onclick = () => onMem(i);
     el.memGrid.appendChild(b);
   });
+  {                                                   // (polish: stored memories plus the first free slots; "Show all" for the rest)
+    let showAll = false; try { showAll = localStorage.getItem("offgrid-memall") === "1"; } catch (e) {}
+    const free = []; mems.forEach((m, i) => { if (!m) free.push(i); });
+    const usedN = MEM_SLOTS - free.length, keep = new Set(free.slice(0, Math.ceil((usedN + 8) / 4) * 4 - usedN));   // (a full last row)
+    let hid = 0;
+    if (!showAll) mems.forEach((m, i) => { if (!m && !keep.has(i)) { el.memGrid.children[i].hidden = true; hid++; } });
+    const mb = document.getElementById("memMore");
+    if (mb) { mb.hidden = !hid && !showAll; mb.textContent = showAll ? "Show fewer" : `Show all ${MEM_SLOTS} (${hid} empty hidden)`; mb.setAttribute("aria-expanded", String(showAll)); }
+  }
   const used = mems.filter(Boolean).length;
   el.memSum.textContent = used ? `${used} of ${MEM_SLOTS} stored` : "none stored";
   el.storeBtn.classList.toggle("lit", storing);
@@ -19906,6 +20028,8 @@ function renderMems() {
   el.memHint.textContent = scan.mode ? scanHint() : storing ? `Tap a slot to store ${fmt(curFreq(), band())} ${band().unit}.`
     : clearing ? "Tap memories to empty them." : "Tap a memory to recall it.";
 }
+{ const mb = document.getElementById("memMore");
+  if (mb) mb.onclick = () => { let on = false; try { on = localStorage.getItem("offgrid-memall") === "1"; localStorage.setItem("offgrid-memall", on ? "0" : "1"); } catch (e) {} renderMems(); }; }
 function onMem(i) {
   if (scan.mode) { scanToggle(i); return; }
   const mems = loadMems();
@@ -26002,6 +26126,43 @@ startFrameLoop();
     if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); cur = apply(cur + (e.key === "ArrowUp" ? -2 : 2)); save(); }
     else if (e.key === "Home" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); cur = apply(DEF); save(); }
   });
+})();
+</script>
+
+<script>
+/* UI polish trial: interface size and the empty scope's Power on key */
+(function(){
+  var KEY = "offgrid-uiscale", root = document.documentElement;
+  // (a size fits when the window still has the smallest screen's room at it, 1024 x 600: bigger, everything overlaps. A saved
+  //  size too big for this window, a laptop away from its 4K screen say, steps down to the largest that fits, and back up
+  //  when there's room again: the saved choice itself is kept)
+  var fits = function(v){ var z = (+v || 100) / 100; return v === "100" || (window.innerWidth / z >= 1024 && window.innerHeight / z >= 600); };
+  var want = "100"; try { want = localStorage.getItem(KEY) || "100"; } catch (e) {}
+  var sel = document.getElementById("uiScaleSel");
+  function apply(){
+    var sizes = ["100", "125", "150", "175", "200"], v = "100";
+    sizes.forEach(function(s){ if (+s <= +want && fits(s)) v = s; });
+    if (v !== "100") root.setAttribute("data-uiscale", v); else root.removeAttribute("data-uiscale");
+    if (sel) { sel.value = want; [].forEach.call(sel.options, function(o){ var ok = fits(o.value); o.disabled = !ok && o.value !== want;
+      o.textContent = o.textContent.replace(/ \(too big for this window\)$/, "") + (ok ? "" : " (too big for this window)"); }); }
+    return v; }
+  apply();
+  if (sel) sel.onchange = function(){ want = sel.value; try { localStorage.setItem(KEY, want); } catch (e) {} apply(); window.dispatchEvent(new Event("resize")); };
+  var last = root.getAttribute("data-uiscale");
+  window.addEventListener("resize", function(){ var was = root.getAttribute("data-uiscale"); apply(); if (root.getAttribute("data-uiscale") !== was) window.dispatchEvent(new Event("resize")); });
+  // (the first line says what Power on will do with the device chosen in Settings -> Device: a USB stick, SDRconnect or
+  //  rtl_tcp at its address, or the demo. Brought up to date when the device changes and whenever the message shows)
+  function idleSync(){ var t = document.getElementById("idleHow"); if (!t) return; var st = (window.__devInfo && window.__devInfo()) || {};
+    var src = st.source || "rtl", a = function(v){ return String(v || "").trim().replace(/^wss?:\/\//, ""); };
+    t.textContent = window.__sdrDemo || /[?&]demo\b/.test(location.search) ? "Press Power on to start the demo's waterfall."
+      : src === "sdrconnect" ? (a(st.sdrcAddr) ? "Press Power on to connect to SDRconnect at " + a(st.sdrcAddr) + " and start the waterfall." : "Enter SDRconnect's address in Settings \u2192 Device, then press Power on to start the waterfall.")
+      : src === "rtltcp" ? (a(st.tcpAddr) ? "Press Power on to connect to rtl_tcp at " + a(st.tcpAddr) + " and start the waterfall." : "Enter rtl_tcp's address in Settings \u2192 Device, then press Power on to start the waterfall.")
+      : "Plug in your RTL-SDR stick, then press Power on to start the waterfall."; }
+  window.__idleSync = idleSync; idleSync();
+  document.addEventListener("change", function(){ setTimeout(idleSync, 0); }, true); document.addEventListener("input", function(){ setTimeout(idleSync, 0); }, true);
+  var im = document.getElementById("idleMsg"); if (im && window.MutationObserver) new MutationObserver(function(){ if (!im.hidden) idleSync(); }).observe(im, { attributes: true, attributeFilter: ["hidden"] });
+  var go = document.getElementById("idleGo");
+  if (go) go.onclick = function(ev){ ev.stopPropagation(); var p = document.getElementById("powerBtn"); if (p) p.click(); };
 })();
 </script>
 </body>

@@ -10,7 +10,20 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
-## What's new in 3.6
+## What's new in 3.7
+
+DRM pictures and news pages that follow the programme, a tidier, friendlier interface, and SDRconnect and rtl_tcp carrying on in the background.
+
+- **DRM pictures and news pages follow the programme you're listening to.** On a station with several programmes, each programme's SlideShow and Journaline are now its own: before, one programme's pictures could show (and be kept) under another's name, and a picture the station describes only now and then could never arrive whole. Found while testing with a DRM+ station carrying three programmes, which now plays for an hour with nothing lost: sound, text, every Journaline page and its pictures. The demo's OFFgrid Trio (11.800 MHz) has a picture for OFFgrid Two alone, to show it.
+- **SDRconnect and rtl_tcp keep decoding in a background tab**, as a USB stick always has: muted on ISM behind another tab, say, and every sensor is still heard. Until now they stopped until the tab was shown again.
+- **ISM's Undecoded list** reads pulse position signals (most cheap thermometers) right, where a stray pulse had made it show rows of nothing but 0s.
+- **A friendlier start:** before Power on, the waterfall says the receiver is off and what Power on will do with your chosen device (a USB stick, or SDRconnect or rtl_tcp at its address), with its own **Power on** key and the main keyboard shortcuts.
+- **Interface size** (*Settings → Display*), 125% to 200%, for very large or high-resolution screens. Sizes too big for the window are greyed out, and a size that no longer fits steps down until there's room again.
+- **Memories** show the stored ones and a row or two of free slots; **Show all** for the rest.
+- **Small screens:** the spectrum bar's keys wrap to a second row only where they have to, the band name stays readable, and the left rail fits a 1366 × 768 screen in full screen.
+- **Easier to read:** status lights readable when off, unavailable keys dimmed but readable, the keypad key inside the frequency display, and a proper Panels key.
+
+## What came in 3.6
 
 Weather balloons, aircraft over the oceans, utility meters, and DRM+ playing a real station.
 
@@ -143,7 +156,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - sound in AAC and xHE-AAC;
   - the station's name, language, text message, SlideShow pictures and **Journaline** news pages;
   - **a choice between a station's services**, as All India Radio's stations carry: up to four, such as two programmes and a news service, remembered for each station.
-- **DRM+** (DRM in the VHF bands, the FM band among them), with the same DRM key: **its sound**, in xHE-AAC or AAC, on 4-QAM or 16-QAM, and the station's name, settings and services, station text, SlideShow pictures and Journaline pages. Checked on off-air recordings of a real DRM+ station (Avtoradio, St Petersburg).
+- **DRM+** (DRM in the VHF bands, the FM band among them), with the same DRM key: **its sound**, in xHE-AAC or AAC, on 4-QAM or 16-QAM, and the station's name, settings and services, station text, SlideShow pictures and Journaline pages. Checked on off-air recordings of real DRM+ stations in St Petersburg, Brazil and from a BBC trial.
 - **AM stereo (C-QUAM)**, found by itself in AM and SAM, back to mono when fading scrambles it.
 - **SAME weather alerts** on the US and Canadian weather radio: the event, the counties, who sent it and how long it lasts, with the 1050 Hz alert tone noted.
 - **RDS** on FM: station name, programme type (RBDS types in the Americas), RadioText and clock, and the station's other frequencies to click and tune to.
@@ -189,7 +202,7 @@ Then, in OFFgrid-SDR, choose **rtl_tcp** in *Settings → Device*, enter that ad
   - **DAB on Wi-Fi** can still cut out for a split second now and then, when SDRconnect drops data during a network stall. A cable at both ends is the cure.
   - **SDRconnect 1.0.6 or later** is needed (1.0.10 still reports its API as 1.0.3).
 - **DRM** needs a good signal: about 10 dB for 16-QAM and 16 dB for 64-QAM. Below that, the settings are read but not the name or sound. The few stations using unequal protection or hierarchical modulation aren't decoded yet.
-- **DRM+** has been checked on one real station so far (Avtoradio, St Petersburg: 16-QAM, long interleaving, xHE-AAC and AAC). Other settings, such as 4-QAM and short interleaving, follow the standard and work on the demo, but haven't met a real station yet; stations using unequal protection aren't decoded yet. Recordings of other DRM+ stations are welcome. On a Raspberry Pi 4, DRM+ is at the Pi's limit and drops out now and then.
+- **DRM+** has been checked on three real transmitters so far (St Petersburg, a BBC trial and Brazil's trial: 4-QAM and 16-QAM, long interleaving, xHE-AAC and AAC). Short interleaving follows the standard and works on the demo, but hasn't met a real station yet; stations using unequal protection aren't decoded yet. Recordings of other DRM+ stations are welcome. On a Raspberry Pi 4, DRM+ is at the Pi's limit and drops out now and then.
 - **ISM sensors:** 66 of rtl_433's 300 or so decoders are ported so far (some read several makes), the commonest weather stations, thermometers, tyre sensors and remotes. Others are listed under **Undecoded** with their bits: a saved `.cu8` transmission or the diagnostics file lets a format be added. Car keys are never read.
 - **Radiosondes:** only the Vaisala RS41 is read so far; Graw DFM, Meteomodem M10/M20, iMet and Lockheed LMS6 sondes aren't yet.
 - **HFDL** is built to the standard and tested on the demo's signals, but **hasn't met a real HFDL station yet**: an I/Q recording of one would be welcome.
@@ -237,7 +250,7 @@ Found a bug, or have an idea? [**Open an issue**](https://github.com/diddy-boy/O
 - the Brazilian user who pointed out Brazil's 80-channel CB band;
 - **Bear**, whose question about his group's 40 m SSTV net led to the USB / LSB choice for SSTV, and to SSTV for weak, noisy signals;
 - **Rednaz** in Brazil, whose careful testing on a battery-powered Raspberry Pi 4 made OFFgrid-SDR work on it, DRM and DAB sound included, and who wrote the [Raspberry Pi setup guide](raspberry-pi-setup.md);
-- **Jan van Katwijk**, whose off-air recordings from St Petersburg let DRM+ play a real station for the first time;
+- **Jan van Katwijk**, whose off-air recordings from St Petersburg, a BBC trial and Brazil's trial let DRM+ play real stations for the first time;
 - **zest0618-glitch**, who tested the RTL-SDR Blog V4L;
 - **Alessandro, IK4PKL**, whose request led to ADS-B, and who tested it on his RSP1B.
 
@@ -256,7 +269,7 @@ OFFgrid-SDR is built on the work of others:
 - [**Dream**](https://github.com/Drm-tools/dream), the open-source DRM receiver by Volker Fischer (Technische Universität Darmstadt) and contributors: OFFgrid-SDR's DRM receiver uses Dream's tables and follows its methods, from the DRM standard (ETSI ES 201 980). GPL 2 or later.
 - [**libdrmplus**](https://github.com/Opendigitalradio/qt-drmplus) by OpenDigitalRadio: OFFgrid-SDR's DRM+ (mode E) receiver uses its pilot and reference tables, and was checked against it as an independent receiver. LGPL 2.1 or later.
 - [**sstv.org.uk**](https://sstv.org.uk/docs/drm/modes/e/), whose published DRM mode E sample, from an independent transmitter, was the signal the DRM+ receiver was first checked on.
-- **Jan van Katwijk**'s off-air recordings of Avtoradio and Comedy Radio, St Petersburg (2019): the real DRM+ station whose xHE-AAC and AAC sound OFFgrid-SDR was checked on.
+- **Jan van Katwijk**'s off-air recordings: Avtoradio and Comedy Radio (St Petersburg, 2019), a BBC trial (2011) and Brazil's trial (Brasília, 2012), the real DRM+ stations whose sound OFFgrid-SDR was checked on.
 - The **SAME** alert format follows the published US rules (47 CFR 11.31) and the National Weather Service's directive. County names are from the **US Census Bureau**'s FIPS codes, as kept in [**kjhealy/fips-codes**](https://github.com/kjhealy/fips-codes).
 - **Fraunhofer IIS**'s reference Journaline decoder (in Dream's source, GPL 2 or later), which OFFgrid-SDR's own Journaline decoder follows.
 - The demo's DRM jingle is an original tune written for OFFgrid-SDR, encoded once with [**FAAC**](https://github.com/knik0/faac)'s DRM encoder, its xHE-AAC and DAB+ versions with libxaac's encoder, and its MP2 version with [FFmpeg](https://ffmpeg.org). None of these encoders is in OFFgrid-SDR: only what they made.
