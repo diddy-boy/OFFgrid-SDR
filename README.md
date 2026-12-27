@@ -10,41 +10,15 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 
-## What's new in 3.7
+## What's new in 3.8
 
-DRM pictures and news pages that follow the programme, a tidier, friendlier interface, and SDRconnect and rtl_tcp carrying on in the background.
+A tuning wheel for touchscreens, the next 24 hours of band openings, and smoother windows.
 
-- **DRM pictures and news pages follow the programme you're listening to.** On a station with several programmes, each programme's SlideShow and Journaline are now its own: before, one programme's pictures could show (and be kept) under another's name, and a picture the station describes only now and then could never arrive whole. Found while testing with a DRM+ station carrying three programmes, which now plays for an hour with nothing lost: sound, text, every Journaline page and its pictures. The demo's OFFgrid Trio (11.800 MHz) has a picture for OFFgrid Two alone, to show it.
-- **SDRconnect and rtl_tcp keep decoding in a background tab**, as a USB stick always has: muted on ISM behind another tab, say, and every sensor is still heard. Until now they stopped until the tab was shown again.
-- **ISM's Undecoded list** reads pulse position signals (most cheap thermometers) right, where a stray pulse had made it show rows of nothing but 0s.
-- **A friendlier start:** before Power on, the waterfall says the receiver is off and what Power on will do with your chosen device (a USB stick, or SDRconnect or rtl_tcp at its address), with its own **Power on** key and the main keyboard shortcuts.
-- **Interface size** (*Settings → Display*), 125% to 200%, for very large or high-resolution screens. Sizes too big for the window are greyed out, and a size that no longer fits steps down until there's room again.
-- **Memories** show the stored ones and a row or two of free slots; **Show all** for the rest.
-- **Small screens:** the spectrum bar's keys wrap to a second row only where they have to, the band name stays readable, and the left rail fits a 1366 × 768 screen in full screen.
-- **Easier to read:** status lights readable when off, unavailable keys dimmed but readable, the keypad key inside the frequency display, and a proper Panels key.
-
-## What came in 3.6
-
-Weather balloons, aircraft over the oceans, utility meters, and DRM+ playing a real station.
-
-- **Radiosondes: the weather balloons** (the **Sondes** key on the ISM tab, **More → Sondes**, or AUTO on 400–406 MHz). Most weather services launch a balloon twice a day carrying a Vaisala RS41 sonde, which sends its position, height, speed and temperature every second up to its burst at 25–35 km and back down. Every RS41 in view is read at once, listed with its height, climb, distance and bearing, its temperature, whether it has burst and, coming down, a rough guess at where it will land, with its track on the map.
-- **HFDL: aircraft datalink on HF** (**More → HFDL**, or AUTO on an HFDL channel). Aircraft over the oceans keep in touch with 16 ground stations round the world on 2–22 MHz. Every channel in view is read at once: the ground stations' squitters, aircraft logging on, position reports and ACARS messages, listed by aircraft and on the map. It needs an HF aerial and an RTL-SDR in direct sampling, a V4, an upconverter or an RSP. Built to the standard and tested on the demo's signals, but **not yet on a real HFDL station**: an I/Q recording of one would be welcome.
-- **Utility meters** (the ISM list's new **Meters** filter): Europe's **Wireless M-Bus** water, heat, gas and electricity meters on 868 MHz (encrypted ones read once you give their key), and the US's **Itron ERT** and **Neptune R900** meters on 915 MHz.
-- **31 more ISM sensors** from rtl_433, the ones common in the UK and Europe:
-  - **home energy monitors** (CurrentCost, Efergy, OWL): the house's power in watts as it changes;
-  - **oil tank gauges** (Watchman Sonic, Tekelek and others), with the tank's level over time: when it was last refilled, how much has gone since, and how fast;
-  - more **tyre sensors** (Hyundai and Kia, Mazda and Fiat, Nissan, Honda, BMW and Mini, Subaru, GM, Steelmate);
-  - more **weather stations and thermometers** (Cotech, Eurochron, Globaltronics from Lidl and Aldi, Conrad, Esperanza, ThermoPro meat thermometers);
-  - **alarm sensors** (Kerui, Honeywell ActivLink, Visonic PowerCode, Yale).
-- **DRM+ now plays real stations.** Checked for the first time on off-air recordings from three transmitters: **Avtoradio** and **Comedy Radio** in St Petersburg (xHE-AAC and AAC), a **BBC** trial (BBC Radio nan Gàidheal), and **Brazil's trial** in Brasília (Jazz Radio on 4-QAM, Surround Radio on 16-QAM). Every station's name, text and sound came through. Three bugs the demo had hidden were found and fixed on the way. (Thanks to **Jan van Katwijk** for the recordings.)
-- **DRM decodes in about half the time** (DRM+ in about 40%), with exactly the same results, so DRM+ no longer drops out on a laptop and short-wave DRM has more room on a Raspberry Pi.
-- **Raspberry Pi 4:** DRM and DAB sound now play (the Pi's browser ran out of room for the sound decoders), the DAB demo is much lighter, and there's a new **[Raspberry Pi setup guide](raspberry-pi-setup.md)**. (Thanks to **Rednaz** for the guide and his careful testing.)
-- **The demo keeps decoding in a background tab**, as a real stick always has.
-- **Fixed:**
-  - settings that looked lost after a reload (they were kept, but the Settings window showed them unset);
-  - the demo's sound breaking up after a visit to the Sondes demo;
-  - typing in a box going to the frequency keypad;
-  - Peak, Avg and Alerts looking broken in Low-power mode (they're now greyed out while it pauses them).
+- **A tuning wheel** on the keypad (the key at the left of the frequency), for a touchscreen: a flip Chromebook, a tablet or a Raspberry Pi's touchscreen. Turn it with a finger a click at a time, or spin it: the faster it turns, the bigger the jump, handy for scanning short wave. It has its own finer step, shown as **◎ ±50k** under it (50 kHz on FM, 1 kHz on medium and short wave), while the Step keys keep the band's step. The keypad's top bar has **123** (the number keys), **◎** (the wheel) and **⇄**, which swaps the two in the same space; type a frequency with the keys alone and the wheel takes their place to fine-tune. The wheel turns by itself as you tune any other way, and the keypad docks at the bottom right of the waterfall, sized to fit an 11-inch screen. Shaped by Rednaz's ideas and testing.
+- **The next 24 hours of band openings:** **Next 24 h ▸** on the "Likely bands open" line (the Ham tab, or SW → Broadcast) opens a chart of every shortwave band, half hour by half hour, green where it's likely open and amber where it's possible, under a strip for the sun where you are. Point at a column for that half hour, or at a band for its best times; click a band to go there. UTC or local time. Like the line, it works entirely offline, from your computer's clock, your locator and the predicted sunspot cycle: a guide, not a forecast.
+- **S** and **Shift+S** step through the tuning steps, for a programmable keypad.
+- **Windows fade in:** Settings, Help and the keyboard shortcuts fade in as the page behind dims and goes softly out of focus (they simply appear with "reduce motion" set).
+- **Fixed:** changing mode kept a step that didn't suit the new mode (Narrow FM's 5 kHz carried on into Wide FM on 74 MHz, say); a pinned keypad is open again the next time you use OFFgrid-SDR; and the "Likely bands open" line and dots are back over the ham bands, missing since Ham became a tab of its own.
 
 The full list is in the app's help panel (**?**).
 

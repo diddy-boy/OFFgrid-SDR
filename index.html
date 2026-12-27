@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OFFgrid-SDR</title>
-<meta name="offgrid-version" content="3.7"><meta name="offgrid-date" content="2026-12-24"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
+<meta name="offgrid-version" content="3.8"><meta name="offgrid-date" content="2026-12-27"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a18'/%3E%3Cg fill='none' stroke='%23ffb000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 25 23 58M32 25 41 58M26.5 45h11M25 52h14'/%3E%3Cpath d='M24.5 13.5a10.5 10.5 0 0 0 0 15M39.5 13.5a10.5 10.5 0 0 1 0 15' opacity='.85'/%3E%3Cpath d='M17.5 7a20 20 0 0 0 0 28M46.5 7a20 20 0 0 1 0 28' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='32' cy='21' r='4.5' fill='%23ffb000'/%3E%3C/svg%3E">
 <!-- Fully self-contained: fonts (IBM Plex, Barlow, Share Tech Mono: SIL OFL 1.1), radio libraries (Apache 2.0), FT8 (MIT), RNNoise (BSD / Apache 2.0), LAME (LGPL), FAAD2 (GPL 2 or later), libxaac (Apache 2.0) and pl_mpeg's MP2 decoder (MIT) are embedded below. No network access needed. -->
 <style>
@@ -189,7 +189,6 @@
   .kpad .kpadpin{position:absolute; left:16px; top:16px; width:30px; height:32px; padding:0; display:grid; place-items:center; z-index:1; border-radius:5px;}
   .kpad .kpadpin:hover{color:var(--vfd-dim); border-color:color-mix(in srgb, var(--vfd) 30%, transparent);}
   /* (pinned: the app's own pressed-key look, sunk with an amber glow, as the other keys that stay on) */
-  .kpadout{padding-left:44px !important;}
   .kpadout:empty::before{content:attr(data-ph); color:color-mix(in srgb, var(--vfd) 35%, #000); font-size:1.05rem;}
   .kpadout.bad{animation:kpadshake .3s;}
   @keyframes kpadshake{25%{transform:translateX(-5px);} 75%{transform:translateX(5px);}}
@@ -202,6 +201,52 @@
   .kpad .kpadunits button:hover{filter:brightness(1.12);}
   .kpad .kpadunits button.on{box-shadow:0 0 0 2px #15130e inset, 0 0 0 4px var(--vfd) inset; filter:brightness(1.15);}
   .kpad .kpadcancel{width:100%; height:34px; margin-top:6px; font-size:.9rem; color:var(--ink-dim); background:transparent; border-color:#3d4036;}
+  /* (3.8) the tuning wheel, beside the number keys, for a touchscreen: a step a click; the keypad moved by its top bar */
+  .kpad{width:auto; padding:6px 10px 10px;}
+  .kpadhead{display:flex; align-items:center; gap:6px; height:34px; margin-bottom:6px; touch-action:none; cursor:grab; user-select:none;}
+  .kpadhead:active{cursor:grabbing;}
+  .kpad .kpadhead .kpadpin{position:static; width:34px; height:30px;}
+  .kpad .kpadhead .kpadhb{width:34px; height:30px; padding:0; font-size:1rem; color:var(--ink-dim); background:transparent; border-color:#3d4036;}
+  .kpad .kpadhead .kpadhb[aria-pressed="true"]{color:var(--vfd); border-color:var(--vfd-dim);}
+  .kpadgrip{flex:1; min-width:22px; align-self:stretch; margin:9px 4px; border-radius:4px;
+    background:radial-gradient(circle, color-mix(in srgb, var(--vfd) 40%, transparent) 1.2px, transparent 1.6px) 0 0/8px 8px;}
+  .kpadbody{display:flex; gap:12px; align-items:stretch;}
+  .kpad.stack .kpadbody{flex-direction:column;}
+  /* (3.8, Zander's report) one at a time (⇄): the keys or the wheel in a box of one size, centred, so it doesn't jump */
+  .kpad.single .kpadbody{justify-content:center; align-items:center;}
+  .kpadnum{width:208px;}
+  .kpadnum[hidden], .kpadwheel[hidden]{display:none;}
+  .kpadout{padding-left:10px !important;}
+  .kpadwheel{width:212px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;}
+  .tunewheel{position:relative; width:204px; height:204px; border-radius:50%; touch-action:none; cursor:grab; user-select:none;
+    background:repeating-conic-gradient(from -1deg, color-mix(in srgb, var(--vfd) 55%, transparent) 0 2deg, transparent 2deg 15deg), #0b0a07;
+    border:1px solid color-mix(in srgb, var(--vfd) 30%, transparent); box-shadow:inset 0 0 0 9px #0b0a07, 0 4px 14px rgba(0,0,0,.5);}
+  .tunewheel.tick{border-color:var(--vfd);}
+  .tunewheel.turning{cursor:grabbing;}
+  .tunewheel:not(.turning) .twknob{transition:transform .22s ease-out;}
+  .twknob{position:absolute; inset:16px; border-radius:50%; will-change:transform;
+    background:radial-gradient(circle at 38% 32%, #4a4d42, #2b2d26 62%, #1d1f19); border:1px solid #4a4d42;
+    box-shadow:0 3px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);}
+  .twdimple{position:absolute; left:50%; top:13%; width:34px; height:34px; margin-left:-17px; border-radius:50%;
+    background:radial-gradient(circle at 50% 60%, #1a1b16, #2b2d26 70%); box-shadow:inset 0 2px 4px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.07);}
+  .kpadwbar{display:flex; gap:6px; width:100%;}
+  .kpad .kpadwbar button{height:36px; font-size:.95rem;}
+  /* (3.8) shorter, so it covers less of the waterfall on an 11-inch screen (a user's flip Chromebook): no Cancel row (the bar's
+     X closes it), keys of 38 px (still a finger's), and the wheel matched to the keys' height */
+  .kpad{padding:5px 8px 8px;}
+  .kpadhead{height:30px; margin-bottom:5px;}
+  .kpad .kpadhead .kpadpin, .kpad .kpadhead .kpadhb{height:28px;}
+  .kpad .kpadcancel{display:none;}
+  .kpad .kpadout{height:36px; margin-bottom:5px; font-size:1.45rem;}
+  .kpad .kpadkeys, .kpad .kpadunits{gap:5px;} .kpad .kpadunits{margin-top:5px;}
+  .kpad .kpadkeys button, .kpad .kpadunits button{height:38px;}
+  .kpadnum{width:196px;}
+  .kpadwheel{width:196px; gap:8px; justify-content:space-between;}
+  .tunewheel{width:192px; height:192px;}
+  .twknob{inset:15px;} .twdimple{width:30px; height:30px; margin-left:-15px;}
+  .kpad .kpadwbar button{height:34px;}
+  .kpad #kpadStep{flex:1; color:var(--vfd);}
+  .kpad .kpadhead .kpadhb123{width:44px; font-size:.82rem;}
   .freq:hover #freqDisplay{text-decoration:underline dotted var(--vfd-dim) 2px; text-underline-offset:6px;}
   /* your label takes the place of the band range on the line above the digits, rather than adding a line */
   .tunedlabel{font:600 .85rem/1.2 var(--ui); color:#8fb6ea; text-align:center; margin:-2px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -367,7 +412,7 @@
   .panelmenu button{min-height:42px; text-align:left; padding:8px 14px; font-size:.95rem; font-weight:600; box-shadow:none;
                     border-left:4px solid color-mix(in srgb, var(--acc, var(--edge)) var(--deep), #000);}
   .ovlpop[hidden],.panelmenu[hidden],.kbdpanel[hidden]{display:none;}
-  .kbdpanel{position:fixed; z-index:60; width:min(380px, 94vw); max-height:min(70vh, 560px); overflow-y:auto; padding:12px 14px;
+  .kbdpanel{position:fixed; z-index:62; width:min(380px, 94vw); max-height:min(70vh, 560px); overflow-y:auto; padding:12px 14px;
             border-radius:6px; background:var(--plate-hi); border:1px solid var(--edge); box-shadow:0 12px 28px var(--shade); font-size:.86rem;}
   .kbdpanel h4, .kbdlist h4{margin:10px 0 4px; font-size:.82rem; font-weight:600; color:var(--ink-dim);}
   .kbdpanel h4:first-child{margin-top:0;}
@@ -794,6 +839,32 @@
   .chips button.prop-open::after, .chips button.prop-maybe::after{content:""; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%;}
   .chips button.prop-open::after{background:var(--green);}
   .chips button.prop-maybe::after{background:#d9a520; box-shadow:0 0 0 1px rgba(0,0,0,.15) inset;}
+  /* (3.8) the next 24 hours: a chart of the same offline guide, half hour by half hour */
+  .propline .pp24{font:inherit; font-size:.78rem; margin-left:6px; padding:1px 7px; border-radius:4px; border:1px solid var(--edge); background:var(--plate-hi); color:var(--ink); cursor:pointer; white-space:nowrap;}
+  .proppanel[hidden]{display:none;}
+  .proppanel{position:fixed; z-index:61; left:50%; top:50%; transform:translate(-50%,-50%); width:min(660px, 96vw); max-height:92vh; overflow:auto; padding:12px 14px 10px;
+             border-radius:6px; background:var(--plate-hi); border:1px solid var(--edge); box-shadow:0 14px 34px var(--shade); font-size:.84rem;}
+  .pphead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+  .pphead b{font-size:.95rem;} .ppwhere{color:var(--ink-dim); font-size:.78rem; flex:1; min-width:120px;}
+  .ppzone{display:inline-flex;} .ppzone button, .ppx{font:inherit; font-size:.78rem; padding:3px 8px; border:1px solid var(--edge); background:var(--plate); color:var(--ink-dim); cursor:pointer;}
+  .ppzone button:first-child{border-radius:4px 0 0 4px;} .ppzone button:last-child{border-radius:0 4px 4px 0; border-left:none;}
+  .ppzone button.lit{color:var(--ink); background:var(--plate-hi); box-shadow:0 0 0 1px var(--green) inset;} .ppx{border-radius:4px;}
+  .ppgrid{display:grid; grid-template-columns:58px repeat(48, minmax(0,1fr)); row-gap:2px; user-select:none; touch-action:pan-y;}
+  .ppgrid > .pl{font-size:.76rem; padding-right:6px; text-align:right; white-space:nowrap; overflow:hidden; color:var(--ink-dim); align-self:center;}
+  .proppanel .ppgrid > button.pl{all:unset; box-sizing:border-box; display:block; line-height:18px; white-space:nowrap; overflow:hidden; text-align:right; font:inherit; font-size:.76rem; background:none; border:none; color:var(--ink); cursor:pointer; padding:0 6px 0 0; height:18px;}
+  .proppanel .ppgrid > button.pl:hover, .proppanel .ppgrid > button.pl:focus-visible{text-decoration:underline; color:var(--green);}
+  .ppgrid > .ph{font-size:.7rem; color:var(--ink-dim); white-space:nowrap; overflow:visible; height:15px; position:relative;}
+  .ppgrid > .ph span{position:absolute; left:0; transform:translateX(-50%);}
+  .ppgrid > .pc{height:18px; background:rgba(127,127,127,.13);}
+  .ppgrid > .pc.o{background:var(--green);} .ppgrid > .pc.m{background:#d9a520; opacity:.7;}
+  .ppgrid > .pc.sd{background:#f1e3a2; height:10px; align-self:center;} .ppgrid > .pc.st{background:rgba(255,128,64,.45); height:10px; align-self:center;}
+  .ppgrid > .pc.sn{background:rgba(70,90,160,.45); height:10px; align-self:center;}
+  .ppgrid > .pc.mid{box-shadow:1px 0 0 var(--ink-dim) inset;} .ppgrid > .pc.hov{outline:1px solid var(--ink); outline-offset:-1px;}
+  .ppgrid > .pc.now{box-shadow:2px 0 0 var(--ink) inset;}
+  .ppread{min-height:2.6em; margin-top:8px; line-height:1.35; color:var(--ink);} .ppread b{font-weight:600;}
+  .ppkey{margin-top:6px; font-size:.74rem; color:var(--ink-dim); line-height:1.35;}
+  .ppkey i{display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin:0 3px 0 8px;}
+  .ppkey i:first-child{margin-left:0;}
   .grpseg{margin-top:10px;} .grpseg button{font-weight:600; padding:8px 4px;}
 
   /* segmented controls */
@@ -940,7 +1011,23 @@
            border-radius:8px; background:var(--plate); color:var(--ink); box-shadow:0 0 0 4px var(--bezel), 0 24px 60px var(--shade); overflow:hidden;}
   dialog#helpDlg{max-width:640px;} dialog.sudlg{max-width:600px;}
   dialog#helpDlg[open], dialog.sudlg[open], dialog.setdlg[open]{display:flex; flex-direction:column;}
-  dialog#helpDlg::backdrop, dialog.sudlg::backdrop, dialog.setdlg::backdrop{background:color-mix(in srgb, var(--case) 55%, rgba(0,0,0,.5)); backdrop-filter:blur(3px) saturate(.8);}
+  /* (3.8) Settings, Help, the setup guide and the clock fade in as the page behind dims and goes out of focus, and fade out when closed
+     (Chrome and Edge 117 on; in an older browser they simply appear, as before) */
+  dialog#helpDlg, dialog.sudlg, dialog.setdlg{opacity:0; scale:.97; transition:opacity .22s ease, scale .22s ease, overlay .22s allow-discrete, display .22s allow-discrete;}
+  dialog#helpDlg[open], dialog.sudlg[open], dialog.setdlg[open]{opacity:1; scale:1;}
+  @starting-style{ dialog#helpDlg[open], dialog.sudlg[open], dialog.setdlg[open]{opacity:0; scale:.97;} }
+  dialog#helpDlg:not([open]), dialog.sudlg:not([open]), dialog.setdlg:not([open]){pointer-events:none;}
+  dialog#helpDlg::backdrop, dialog.sudlg::backdrop, dialog.setdlg::backdrop{background-color:transparent; backdrop-filter:blur(0) saturate(1);
+     transition:background-color .3s ease, backdrop-filter .3s ease, overlay .3s allow-discrete, display .3s allow-discrete;}
+  dialog#helpDlg[open]::backdrop, dialog.sudlg[open]::backdrop, dialog.setdlg[open]::backdrop{background-color:color-mix(in srgb, var(--case) 55%, rgba(0,0,0,.5)); backdrop-filter:blur(3px) saturate(.8);}
+  @starting-style{ dialog#helpDlg[open]::backdrop, dialog.sudlg[open]::backdrop, dialog.setdlg[open]::backdrop{background-color:transparent; backdrop-filter:blur(0) saturate(1);} }
+  /* the keyboard shortcuts: the same, with a dimming layer of their own (the panel isn't a dialog: it opens on hover too) */
+  .popdim{position:fixed; inset:0; z-index:61; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s linear .3s;
+          background:color-mix(in srgb, var(--case) 55%, rgba(0,0,0,.5)); backdrop-filter:blur(3px) saturate(.8);}
+  .popdim.on{opacity:1; visibility:visible; transition:opacity .3s ease;}
+  .kbdpanel{transition:opacity .2s ease, translate .2s ease;} .kbdpanel.fade{opacity:0; translate:0 -6px;}
+  @starting-style{ .kbdpanel{opacity:0; translate:0 -6px;} }
+  @media (prefers-reduced-motion:reduce){ dialog#helpDlg, dialog.sudlg, dialog.setdlg, dialog#helpDlg::backdrop, dialog.sudlg::backdrop, dialog.setdlg::backdrop, .kbdpanel, .popdim{scale:none; translate:none; transition-duration:.01s !important;} }
   .dlghead{display:flex; align-items:center; gap:12px; padding:14px 16px 13px; border-bottom:1px solid var(--edge-hi); background:var(--plate-hi);}
   .dlghead img{border-radius:8px;}
   .dlghead h2{margin:0; font-size:1.25rem; font-weight:600; color:var(--ink); font-family:var(--ui); letter-spacing:.005em;}
@@ -1123,17 +1210,17 @@
   /* =========== key travel: every key on the case stands proud on a lip; a key that's on is pushed in =========== */
   :root{--lip:#1b1e14; --face-top:#5b6250; --face-bot:#474d3c; --well:#101209;}
   /* raised */
-  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):not(.helpold),
+  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):not(.helpold):not(.ppname),
   dialog .dlgclose, .sudlg .cwbtn, .updrow .cwbtn, #geoBtn, #suGeo, .setpane button:not([role=tab]), .lblbox button, .ovlpop button{
     background:linear-gradient(180deg, var(--face-top), var(--face-bot));
     border:1px solid #2a2e21; border-top-color:#6b735d;
     box-shadow:0 3px 0 var(--lip), 0 4px 7px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,235,.12);
     transition:transform .06s, box-shadow .06s, background-color .12s;
   }
-  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):hover:not(:disabled){
+  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):not(.ppname):hover:not(:disabled){
     background:linear-gradient(180deg, #646b58, #4f5644);}
   /* pressed while held */
-  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):active:not(:disabled),
+  .app button:not(.badge):not(.cwbtn):not(.clockbtn):not(.mf):not(.jlitem):not(.sortby):not(.demoitem):not(.dabstation):not(.ppname):active:not(:disabled),
   .sudlg .cwbtn:active, dialog .dlgclose:active, .setpane button:not([role=tab]):active{
     transform:translateY(3px); box-shadow:0 0 0 var(--lip), inset 0 2px 4px rgba(0,0,0,.45);}
   /* on: pushed in and latched, sitting in its well, its legend lit */
@@ -1990,8 +2077,18 @@
     <div class="ovlpop" id="ovlPop" role="status" hidden><span id="ovlPopText"></span><button id="ovlUndo" hidden>Undo</button></div>
     <div class="panelmenu" id="panelMenu" role="menu" hidden></div>
     <div class="kbdpanel" id="kbdPanel" role="dialog" aria-label="Keyboard shortcuts" hidden></div>
-    <div class="kpad" id="kpad" role="dialog" aria-label="Keypad: enter a frequency" hidden>
-      <button type="button" class="kpadpin" id="kpadPin" data-k="pin" aria-pressed="false" title="Pin: keep the keypad open after tuning, for the next frequency" aria-label="Keep the keypad open after tuning"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M10.6 1.2 14.8 5.4 13.7 6.5 12.9 6.2 10.3 8.8 10.6 11.9 9.5 13 6.6 10.1 2.6 14.1 1.9 13.4 5.9 9.4 3 6.5 4.1 5.4 7.2 5.7 9.8 3.1 9.5 2.3Z"/></svg></button>
+    <div class="proppanel" id="propPanel" role="dialog" aria-label="Bands over the next 24 hours" hidden></div>
+    <div class="kpad" id="kpad" role="dialog" aria-label="Keypad: enter a frequency, or turn the wheel to step" hidden>
+      <div class="kpadhead" id="kpadHead" title="Drag here to move the keypad (double-tap to put it back)">
+        <button type="button" class="kpadpin" id="kpadPin" data-k="pin" aria-pressed="false" title="Pin: keep the keypad open after tuning, for the next frequency" aria-label="Keep the keypad open after tuning"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M10.6 1.2 14.8 5.4 13.7 6.5 12.9 6.2 10.3 8.8 10.6 11.9 9.5 13 6.6 10.1 2.6 14.1 1.9 13.4 5.9 9.4 3 6.5 4.1 5.4 7.2 5.7 9.8 3.1 9.5 2.3Z"/></svg></button>
+        <button type="button" class="kpadhb kpadhb123" id="kpadKeysBtn" data-k="keys" aria-pressed="true" title="Show or hide the number keys" aria-label="Number keys">123</button>
+        <button type="button" class="kpadhb" id="kpadWheelBtn" data-k="wheel" aria-pressed="true" title="Show or hide the tuning wheel" aria-label="Tuning wheel">◎</button>
+        <button type="button" class="kpadhb" id="kpadSwapBtn" data-k="swap" title="Swap between the number keys and the wheel, in the same space (on a small screen)" aria-label="Swap the number keys and the wheel">⇄</button>
+        <span class="kpadgrip" aria-hidden="true"></span>
+        <button type="button" class="kpadhb" data-k="cancel" title="Close the keypad (Esc)" aria-label="Close the keypad">✕</button>
+      </div>
+      <div class="kpadbody">
+      <div class="kpadnum" id="kpadNum">
       <div class="kpadout" id="kpadOut" aria-live="polite"></div>
       <div class="kpadkeys">
         <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
@@ -2001,6 +2098,16 @@
       </div>
       <div class="kpadunits"><button type="button" data-k="MHz">MHz</button><button type="button" data-k="kHz">kHz</button></div>
       <button type="button" class="kpadcancel" data-k="cancel">✕ Cancel</button>
+      </div>
+      <div class="kpadwheel" id="kpadWheel">
+        <div class="tunewheel" id="tuneWheel" role="slider" aria-label="Tuning wheel: turn it to step the frequency, a step a click" aria-valuetext="">
+          <div class="twknob" id="twKnob"><span class="twdimple"></span></div>
+        </div>
+        <div class="kpadwbar">
+          <button type="button" id="kpadStep" data-k="stepcyc" title="The wheel's own step: each click of it moves this much (the Step keys keep theirs, shown at the left). Tap for the next">◎ ±</button>
+        </div>
+      </div>
+      </div>
     </div>
     <dialog id="setDlg" class="setdlg" aria-labelledby="setTitle">
       <div class="dlghead"><div class="dlgtitle"><h2 id="setTitle">Receiver settings</h2><span class="tagline">Saved automatically on this computer</span></div>
@@ -2125,6 +2232,7 @@
           <small>Only affects tuning, never scrolling the panel. Wheel up should tune up: if it tunes down, change this. It starts ticked on a Mac, because macOS "natural scrolling" reverses the wheel.</small></label>
         <div class="field">Keypad
           <label class="check"><input type="checkbox" id="kpadChk"> Clicking the frequency opens the keypad, not a typing box</label>
+          <label class="check"><input type="checkbox" id="wheelFastChk"> Keypad's tuning wheel: a faster spin moves further (off: always one step a click)</label>
           <small>For a computer with a mouse and no keyboard, a Raspberry Pi with a touchscreen, say. The keypad key at the left of the frequency opens it any time, and on a touchscreen a tap on the frequency always does. Off by default: typing a number anywhere still starts a frequency.</small></div>
         <div class="field">Signal info popup
           <label class="check"><input type="checkbox" id="peakInfoChk"> Show a popup with details when you hover over a signal on the spectrum or waterfall</label>
@@ -2277,6 +2385,16 @@
     <div class="updrow"><a class="cwbtn" id="bugBtn" href="https://github.com/diddy-boy/OFFgrid-SDR/issues/new" target="_blank" rel="noopener">Report a problem</a>
       <span>Opens a new issue on GitHub (a free GitHub account is needed). Nothing is sent from here: say what happened, and attach a diagnostics file only if you want to.</span></div>
     <div class="updlink">Project page: <a href="https://github.com/diddy-boy/OFFgrid-SDR" target="_blank" rel="noopener">github.com/diddy-boy/OFFgrid-SDR</a> (new versions, the README and the offline guide)</div>
+    <h3>New in 3.8</h3>
+    <ul>
+      <li><b>The next 24 hours of band openings:</b> on the Ham tab or SW → Broadcast, <b>Next 24 h ▸</b> at the end of the "Likely bands open" line opens a chart: a row for each shortwave band, green where it's likely open and amber where it's possible, half hour by half hour, under a strip for the sun where you are (day, dusk or dawn, night). Point at or tap a column for that half hour (the sun, the usable frequencies, the bands likely open), or at a band's name for its best times; click the name to go to the band. Times in UTC or your local time. It works offline, like the line: the same guide from your computer's date and time, your locator and the sunspot cycle as predicted for the date, so a guide rather than a forecast (asked for on GitHub).</li>
+      <li><b>Windows fade in and out:</b> Settings, Help, the keyboard shortcuts (K), the setup guide and the clock report fade in as the page behind dims and goes softly out of focus, and fade out when closed. With "reduce motion" set on your computer they simply appear.</li>
+      <li><b>Fixed:</b> a pinned keypad (and wheel) left open now comes back the next time you use OFFgrid-SDR, after Power on, as you left it. The pin was always remembered, but the keypad stayed closed, so the pin looked forgotten. Closed with ✕, Esc or its key, it stays closed.</li>
+      <li><b>Fixed:</b> the "Likely bands open" line and the green and amber dots no longer showed over the ham bands, only over Broadcast, since Ham became a tab of its own in 3.2. They're back on the Ham tab.</li>
+      <li><b>S</b> and <b>Shift+S</b> go to the next and previous tuning step, as a click on the step badge does (handy on a programmable keypad; another idea of Rednaz's).</li>
+      <li><b>Fixed:</b> changing mode kept a step that didn't suit the new one: Narrow FM's 5 kHz carried on into Wide FM (on 74 MHz, say), and was offered beside Wide FM's own steps. A step that doesn't suit the new mode now goes to its usual one (Wide FM 100 kHz, Narrow FM 12.5 kHz); one that suits both (1 kHz on medium wave, AM to SAM) stays. (Thanks to Rednaz.)</li>
+      <li><b>A tuning wheel</b> on the keypad (the key at the left of the frequency), for a touchscreen: a flip Chromebook or a tablet. Turn it with a finger, a click at a time, each a step up (clockwise) or down, its own step, finer than the Step keys' (50 kHz on FM, 1 kHz on medium, long and short wave; on SSB and CW the fine step those use), shown under it: tap it for the next, kept for each band. Spun fast, it moves further (off in <i>Settings → Display &amp; Tuning</i>). The mouse and its wheel turn it too, and it turns by itself as you tune any other way (the Step keys, the arrow keys, Seek), a click for each of its steps. In its top bar, <b>123</b> shows or hides the number keys, <b>◎</b> the wheel, and <b>⇄</b> swaps one for the other in the same space, for a small screen; with only the keys shown, a frequency typed brings the wheel in their place to fine-tune from (an idea of Rednaz's). The wheel's step is shown under it as <b>◎ ±1k</b>, beside the Step keys' own at the left. It opens in the bottom right of the spectrum and waterfall, clear of the mode keys and the side panel. Drag it by its top bar to wherever suits you: it remembers a place for landscape and another for portrait, and a double-tap on the bar puts it back.</li>
+    </ul>
     <h3>New in 3.7</h3>
     <ul>
       <li><b>DRM pictures and news pages follow the programme you're listening to:</b> on a station with several programmes, each programme's SlideShow and Journaline are its own. Until now the first SlideShow in the multiplex was shown whichever programme played, so one programme's pictures appeared (and were kept) under another's name; and a picture described only now and then (as stations that describe their programmes in turn do) could never arrive whole. Found while testing with a DRM+ station carrying three programmes, which now plays through an hour with nothing lost: sound, text, all its Journaline pages and its pictures. The demo's OFFgrid Trio (11.800 MHz) now has a picture for OFFgrid Two alone, to show it.</li>
@@ -2639,7 +2757,7 @@
     <h4 class="newh">Tuning and the keyboard</h4>
     <ul>
       <li><b>Clicking an SSB signal</b> tunes to its carrier (just below the voice for USB, above it for LSB, with the usual sideband for the frequency) and then fine-tunes itself on the voice. In SSB, CW and the digital modes a click goes where you click, instead of stepping one channel.</li>
-      <li><b>Keyboard shortcuts:</b> ↑ ↓ volume (Shift for fine), PgUp / PgDn next / previous band, A for AUTO, Space to pause the waterfall, Esc to close menus. Typing a number on the number row or the number pad starts a new frequency, from anywhere. The keyboard button next to ? (or K) shows them all.</li>
+      <li><b>Keyboard shortcuts:</b> ↑ ↓ volume (Shift for fine), PgUp / PgDn next / previous band, S / Shift+S next / previous tuning step, A for AUTO, Space to pause the waterfall, Esc to close menus. Typing a number on the number row or the number pad starts a new frequency, from anywhere. The keyboard button next to ? (or K) shows them all.</li>
       <li><b>Memory markers:</b> each memory in view shows as a small tag (M1, M2…) at the foot of the spectrum: hover for what it is, click to recall it.</li>
       <li><b>Changing band zooms back out</b> to the full view; within a band the zoom stays.</li>
     </ul>
@@ -15065,7 +15183,7 @@ const state = {
   swBand: null, swFreqs: {}, swModes: {}, swGroup: "bc", recFormat: "mp3", volume: 70, squelch: 0, gainAuto: true, gain: 30, bandGain: {}, gainDefault: null, conv: "off", convLo: 125e6, convFine: 0, ft8ClockOff: 0, ft8ClockAt: 0, ppmBy: {}, ppmKey: "", fmPlan: "auto", fmAuto: "world", clockDropped: null, clockSrc: null, clockHist: [], clockDrift: null, setupDone: false, ppmSrc: null, clockLocal: false, myCall: "", myGrid: "", myCity: "", geoAsked: false, ft8CqOnly: false, ft8Sort: "time", ds: 2, ppm: 0, wfBufSecs: 0, autoOn: false, lowPower: false, lpNoSuggest: false, agcSpeed: "slow", specPeak: false, specAvg: false, newSig: "off", expAI: false, expAIMix: "medium", labels: [], log: [],
   logAuto: { held: true, decoders: true, rds: false, auto: false, alerts: false }, logCsvAuto: false, peakInfo: false,
   folds: { demoFold: true, bandFold: true, memFold: true, audioFold: true, setFold: false },
-  rds: true, cwDecode: true, faxAutoSave: false, wheelReverse: false, wheelReverseChosen: false, kpadClick: false, kpadPin: false, rdsRegion: "auto", biasTee: false, retuneMute: 0.25, retuneMuteChosen: false, limiter: true, dcBlock: true, samSb: "both", sqDb: 0, meterMode: "dbfs", cal: { hf: -10, vhf: -10 }, calSet: { hf: false, vhf: false },
+  rds: true, cwDecode: true, faxAutoSave: false, wheelReverse: false, wheelReverseChosen: false, kpadClick: false, kpadPin: false, kpadOpen: false, kpadWheel: true, kpadKeys: true, wheelFast: true, kpadPos: {}, wheelSteps: {}, propLocal: false, rdsRegion: "auto", biasTee: false, retuneMute: 0.25, retuneMuteChosen: false, limiter: true, dcBlock: true, samSb: "both", sqDb: 0, meterMode: "dbfs", cal: { hf: -10, vhf: -10 }, calSet: { hf: false, vhf: false },
   stereoMode: "stereo", amStereo: "stereo", sstvSb: "auto", sstvHand: 0, sstvLock: false, rate: 2048000, scanSel: [], wfRange: 45, wfFloor: 0, wfSpeed: 25, scroll: "mouse",
   // (from 2.5: settings added in 2.5 need a default here, or the loader above skips them and they're lost at a reload)
   autoDevice: true, v4Park10m: false, sdrcKeepsRate: 0, theme: "amber", sideHidden: false, conSlim: false, wfColours: "classic", glow: false,
@@ -19472,7 +19590,7 @@ function attachRadio() {
   me.addEventListener("radio", e => {
     if (me !== radio) return;                     // a dropped Radio (lost stick): ignore whatever it still says
     const d = e.detail;
-    if (d.type === "started") { running = true; autoDev.askFirst = false; usbStarted();
+    if (d.type === "started") { running = true; autoDev.askFirst = false; usbStarted(); kpadRestore();
       { const ag = clockAge(); if (ag && ag.stale && !tsig.nudged && !setup.shown) { tsig.nudged = true; setTimeout(() => setStatus(`The clock was last checked ${fmtAgo(Date.now() - ag.last.at)} and may be about ${ag.est.toFixed(0)} s out: Time signal → Find a time station puts it right`), 2500); } }
       setTimeout(() => diagEv("stick started", { v4: isV4(), v4l: isV4L(), hfPath: running && isV4() && (hwCenter ?? curFreq()) + convFor(curFreq()) < HF_SWITCH, conv: state.conv, rate: radio?.getSampleRate?.(), centre: radio?.getFrequency?.(), pllFails: globalThis.__sdrPll?.fails || 0 }), 300);
       audioWake("after start");
@@ -20209,6 +20327,11 @@ const fmt = (hz, b, step) => {
 const stepTxt = st => st >= 1000 ? `${+(st / 1e3).toFixed(2)} kHz` : `${st} Hz`;
 // Steps that suit the current mode (the step badge cycles through these, smallest first)
 function stepChoices() {
+  const c = stepChoicesOwn(), cur = stepNow();
+  return c.includes(cur) ? c : [...c, cur].sort((a, b) => a - b);
+}
+// (the mode's own steps, without the step in use added)
+function stepChoicesOwn() {
   const m = state.modes[state.band];
   let c = cbChip() ? [10e3, 5e3, 1e3]                 // (from 2.4: CB's channels are 10 kHz apart, FM or AM)
         : m === "WBFM" ? [50e3, 100e3, 200e3]
@@ -20216,8 +20339,6 @@ function stepChoices() {
         : isAirChip() && (m === "AM" || m === "SAM") ? [AIR_CH, 25e3]
         : fineStep(m) ? [10, 100, 500, 1e3]
         : state.band === "MW" ? [1e3, 9e3, 10e3] : state.band === "LW" ? [1e3, 9e3, 500] : [1e3, 5e3, 10e3];
-  const cur = stepNow();
-  if (!c.includes(cur)) c = [...c, cur].sort((a, b) => a - b);
   return c;
 }
 const stepShort = st => st >= 1000 ? `${+(st / 1e3).toFixed(2)}k` : `${st}`;
@@ -20277,6 +20398,7 @@ function lwStepFit() {
   if (!state.lwFix33) { state.lwFix33 = true; if (state.ssbPrevStep && state.ssbPrevStep.LW === 100) state.ssbPrevStep.LW = 9e3; }
   if (state.lwStepWas) { if (state.steps.LW === 100) state.steps.LW = state.lwStepWas; delete state.lwStepWas; } }      // (a 3.3 test build's setting put back)
 function render() {
+  twFollow();
   // (from 3.4) the open keypad's grey "now ..." follows the frequency, while a memory scan or Seek moves it, say
   if (!el.kpad.hidden && !kpad.buf) { const ph = "now " + fmt(curFreq(), band()) + " " + unitOf(curFreq()); if (el.kpadOut.dataset.ph !== ph) el.kpadOut.dataset.ph = ph; }
   lwStepFit();
@@ -20380,6 +20502,7 @@ function render() {
     el.stepSel.innerHTML = opts.map(s => `<option value="${s}">${stepTxt(s)}</option>`).join(""); }
   el.stepSel.value = String(stepNow());
   $("stepLblD").textContent = $("stepLblU").textContent = stepTxt(stepNow());
+  { const k = document.getElementById("kpadStep"); if (k) k.textContent = "◎ ±" + stepShort(wheelStep()); }      // (3.8: the tuning wheel's own, as the badge writes a step)
   renderStereo(); renderNoise(); renderLevels(); renderDemo(); renderIdentify();
   if (!scan.mode && (storing || el.memGrid.querySelector(".lit") || loadMems().some(m => m && m.band === state.band && m.freqHz === f))) renderMems();     // (not while scanning: rebuilding the buttons on every hop swallowed taps)
   el.bandSum.textContent = state.band === "SW" && state.swBand !== null ? chipName(state.swBand) : state.band === "SW" ? "SW free" : state.band === "GEN" ? "General" : state.band;
@@ -20488,6 +20611,12 @@ function selectMode(mode, sb) {
     if (state.steps[bnd] >= 1000) state.freqs[bnd] = Math.round(state.freqs[bnd] / 1000) * 1000;
   }
   state.modes[bnd] = mode;
+  // (3.8, a user's report: Narrow FM on 74 MHz with a 5 kHz step, then Wide FM, kept 5 kHz, and offered it beside Wide FM's
+  //  50, 100 and 200 kHz.) A step that isn't one of the new mode's own goes to that mode's usual one (Wide FM 100 kHz, Narrow FM
+  //  12.5 kHz, else the band's): a step chosen by hand that suits the new mode too (1 kHz on medium wave, AM to SAM) stays
+  if (!fs && !wfs) { const own = stepChoicesOwn(), st = state.steps[bnd];
+    if (!own.includes(st)) { const pick = own.includes(BANDS[bnd].step) ? BANDS[bnd].step : mode === "WBFM" ? 100e3 : mode === "NBFM" ? 12.5e3 : own.includes(5e3) ? 5e3 : own[0];
+      if (own.includes(pick)) state.steps[bnd] = pick; } }
   if (mode === "FT8" || mode === "FT4" || mode === "WSPR" || mode === "TIME") setupMaybe();   // (the clock and stick matter here: offer the setup once)
   if (mode === "SAM" && sb) state.samSb = sb;
   // (a mode AUTO picks is for that one signal: it isn't recorded as this band's mode)
@@ -22584,7 +22713,9 @@ function propHHMM(t) { return new Date(t).toISOString().slice(11, 16); }
 function propRender() { try { propRender0(); } catch (e) { console.warn("Likely bands open:", e); } }
 function propRender0() {
   const line = document.getElementById("propLine"); if (!line) return;
-  const grp = [...el.swGroupSeg.children].find(b => b.classList.contains("lit"))?.dataset.grp;
+  // (3.8: since 3.2 Ham is a tab of its own, not a button beside Broadcast, so the line never showed over the ham bands: the group
+  //  comes from render, which knows it)
+  const grp = propRender.grp || [...el.swGroupSeg.children].find(b => b.classList.contains("lit"))?.dataset.grp;
   const on = (grp === "ham" || grp === "bc") && !el.swChips.hidden;
   line.hidden = !on;
   for (const c of el.swChips.children) c.classList.remove("prop-open", "prop-maybe");
@@ -22600,10 +22731,96 @@ function propRender0() {
   const later = !nx ? "" : nx.dusk ? ` After dusk (about ${propHHMM(nx.t)} UTC) the lower bands take over${ham ? ": 40 m, then 80 m and 160 m" : ": 49 m and 41 m"}.`
     : ` After dawn (about ${propHHMM(nx.t)} UTC) the higher bands open again${ham ? ": 20 m and up" : ": 19 m and up"}.`;
   const grey = Math.abs(lim.sun) < 5 ? " Greyline now: the lower bands can reach far." : "";
-  line.innerHTML = `<b>Likely bands open:</b> ${open.length ? open.join(", ") : "none clearly"}${maybe.length ? `; possible: ${maybe.join(", ")}` : ""}.${grey}${later}${fromGrid ? "" : " (Set your locator in Settings for a better guide.)"}`;
+  line.innerHTML = `<b>Likely bands open:</b> ${open.length ? open.join(", ") : "none clearly"}${maybe.length ? `; possible: ${maybe.join(", ")}` : ""}.${grey}${later}${fromGrid ? "" : " (Set your locator in Settings for a better guide.)"}<button type="button" class="pp24" data-prop24 aria-haspopup="dialog" title="Which bands are likely open over the next 24 hours, half hour by half hour: the same guide, worked out offline">Next 24 h ▸</button>`;
   line.title = "A guide, not a forecast: worked out on this computer from its date and time and your locator (the sun's height, the season, and the sunspot cycle as predicted for the date), with no internet data. The real conditions on any day can differ a lot. Green dot: likely open; amber: possible.";
 }
-setInterval(() => { if (!document.hidden) propRender(); }, 60000);
+// ---- (3.8, asked for on GitHub) THE NEXT 24 HOURS: the same offline guide worked out for each half hour ahead, as a chart:
+// a row for each shortwave band of the group shown (highest at the top), green where it's likely open and amber where it's
+// possible, under a strip for the sun here (day, dusk or dawn, night). Point at or tap a column for that half hour's summary,
+// at a band's name for its best times; click the name to go to the band. UTC or local time. No internet: the date and time,
+// the locator and the predicted sunspot cycle, exactly as the line above the buttons.
+const PP_SLOT = 1800000, PP_N = 48;
+function propBands(grp) {               // [[i, name, fMHz]] the HF bands of the group shown, highest first
+  const out = [];
+  for (const c of el.swChips.children) { const i = Number(c.dataset.i); if (c.hidden || !(i >= 0) || grpOf(i) !== grp) continue;
+    const [name, lo, hi] = SW_BANDS[i]; if (hi > 30000 || lo < 1500 || /^CB|PMR/i.test(name)) continue; out.push([i, name, (lo + hi) / 2e3]); }   // (not 2200 m or 630 m: ground wave, not this guide's sky wave)
+  return out.sort((a, b) => b[2] - a[2]);
+}
+function propDay(t, grp) {              // the next 24 hours from the half hour holding t: { t0, slots: [{ t, lim }], bands: [{ i, name, f, rates }] }
+  const t0 = Math.floor(t / PP_SLOT) * PP_SLOT, [lat, lon, fromGrid] = propWhere(), slots = [];
+  for (let k = 0; k < PP_N; k++) { const tk = t0 + k * PP_SLOT; slots.push({ t: tk, lim: propLimits(k ? tk + PP_SLOT / 2 : t, lat, lon) }); }   // (the first, "now", at now: as the line and its dots)
+  const bands = propBands(grp).map(([i, name, f]) => ({ i, name, f, rates: slots.map(s => propRate(f, s.lim)) }));
+  return { t0, slots, bands, fromGrid, lat, lon };
+}
+function propClock(t) {                 // "14:30" in UTC or local time, as chosen
+  if (!state.propLocal) return propHHMM(t);
+  const d = new Date(t); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+function propZone() { return state.propLocal ? "local time" : "UTC"; }
+function propSpans(rates, want, t0) {   // "07:30–17:00, 21:00–23:30" where rates[k] is one of want
+  const out = []; let a = -1;
+  for (let k = 0; k <= rates.length; k++) { const on = k < rates.length && want.includes(rates[k]);
+    if (on && a < 0) a = k; if (!on && a >= 0) { out.push(a === 0 && k === rates.length ? "all day" : `${propClock(t0 + a * PP_SLOT)}–${propClock(t0 + k * PP_SLOT)}`); a = -1; } }
+  return out.join(", ");
+}
+function propBandText(b, t0) {          // "20 m: likely open 07:30–17:00 UTC; possible 06:30–07:30" (in the zone chosen)
+  const o = propSpans(b.rates, ["open"], t0), m = propSpans(b.rates, ["maybe"], t0), z = propZone();
+  if (!o && !m) return `${b.name}: unlikely to be open in the next 24 hours.`;
+  return `${b.name}: ${o ? `likely open ${o}${o === "all day" ? "" : ` ${z}`}` : "not clearly open"}${m ? `; possible ${m}` : ""}.`;
+}
+const pp = { day: null, hov: -1 };
+function propSlotText(k) {              // a half hour's summary
+  const d = pp.day; if (!d) return ""; const s = d.slots[k], e = s.lim.sun, open = [], maybe = [];
+  for (const b of d.bands) { if (b.rates[k] === "open") open.push(b.name); else if (b.rates[k] === "maybe") maybe.push(b.name); }
+  const ahead = k === 0 ? "now" : `in ${k % 2 ? (k / 2).toFixed(1) : k / 2} h`;
+  const sun = e > 0 ? `the sun ${Math.round(e)}° up` : e > -6 ? "dusk or dawn here (greyline)" : "night here";
+  return `<b>${propClock(s.t)}–${propClock(s.t + PP_SLOT)} ${propZone()}</b> (${ahead}): ${sun}, usable about ${Math.max(1, Math.round(s.lim.luf))}–${Math.round(s.lim.muf)} MHz. `
+    + `<b>Likely open:</b> ${open.length ? open.join(", ") : "none clearly"}${maybe.length ? `; possible: ${maybe.join(", ")}` : ""}.`;
+}
+function propPanelRender() {
+  const P = el.propPanel || document.getElementById("propPanel"); if (!P || P.hidden) return;
+  const grp = propRender.grp, g = grp === "ham" ? "ham" : "bc";
+  const d = pp.day = propDay(Date.now(), g), nameOf = { ham: "ham", bc: "broadcast" }[g];
+  const where = d.fromGrid ? `From ${String(state.myGrid).toUpperCase()}` : "From your time zone (set your locator in Settings for a better guide)";
+  let h = `<div class="pphead"><b>Next 24 hours: ${nameOf} bands</b><span class="ppwhere">${where}</span>`
+    + `<span class="ppzone" role="group" aria-label="Times in"><button type="button" data-z="utc" class="${state.propLocal ? "" : "lit"}">UTC</button><button type="button" data-z="local" class="${state.propLocal ? "lit" : ""}">Local</button></span>`
+    + `<button type="button" class="ppx" data-x aria-label="Close">✕</button></div><div class="ppgrid" id="ppGrid">`;
+  const midnight = k => { const t = d.t0 + k * PP_SLOT; return state.propLocal ? new Date(t).getHours() === 0 && new Date(t).getMinutes() === 0 : t % 86400000 === 0; };
+  h += `<div class="pl"></div>`;
+  for (let k = 0; k < PP_N; k++) { const t = d.t0 + k * PP_SLOT, c = propClock(t); h += `<div class="ph">${k > 2 && c.endsWith(":00") && Number(c.slice(0, 2)) % 3 === 0 ? `<span>${c.slice(0, 2)}</span>` : k === 0 ? "<span style=\"transform:none\">now</span>" : ""}</div>`; }
+  const cls = k => (k === 0 ? " now" : midnight(k) ? " mid" : "");
+  h += `<div class="pl">Sun</div>`;
+  for (let k = 0; k < PP_N; k++) { const e = d.slots[k].lim.sun; h += `<div class="pc ${e > 0 ? "sd" : e > -6 ? "st" : "sn"}${cls(k)}" data-k="${k}"></div>`; }
+  d.bands.forEach((b, n) => {
+    h += `<button type="button" class="pl ppname" data-i="${b.i}" data-b="${n}" title="${propBandText(b, d.t0)} Click to go to ${b.name}." aria-label="${propBandText(b, d.t0)} Go to ${b.name}.">${b.name}</button>`;
+    for (let k = 0; k < PP_N; k++) h += `<div class="pc${b.rates[k] === "open" ? " o" : b.rates[k] === "maybe" ? " m" : ""}${cls(k)}" data-k="${k}"></div>`;
+  });
+  h += `</div><div class="ppread" id="ppRead" aria-live="polite">${propSlotText(0)}</div>`
+    + `<div class="ppkey"><i style="background:var(--green)"></i>likely open<i style="background:#d9a520;opacity:.7"></i>possible<i style="background:#f1e3a2"></i>day<i style="background:rgba(255,128,64,.45)"></i>dusk / dawn<i style="background:rgba(70,90,160,.45)"></i>night`
+    + `<br>A guide, not a forecast: worked out on this computer from its date and time and your locator (the sun's height, the season and the sunspot cycle as predicted for the date), with no internet. The real conditions on a given day can differ a lot.</div>`;
+  P.innerHTML = h; pp.hov = -1;
+}
+function propPanelShow() { const P = el.propPanel; P.hidden = false; propPanelRender(); P.querySelector("[data-x]")?.focus(); }
+function propPanelHide() { el.propPanel.hidden = true; }
+el.propPanel = document.getElementById("propPanel");
+document.getElementById("propLine")?.addEventListener("click", e => { if (e.target.closest("[data-prop24]")) { e.stopPropagation(); el.propPanel.hidden ? propPanelShow() : propPanelHide(); } });
+el.propPanel.addEventListener("click", e => {
+  if (e.target.closest("[data-x]")) { propPanelHide(); return; }
+  const z = e.target.closest("[data-z]"); if (z) { state.propLocal = z.dataset.z === "local"; saveState(); propPanelRender(); return; }
+  const b = e.target.closest("button.pl[data-i]"); if (b) { propPanelHide(); enterChip(Number(b.dataset.i)); return; }
+  const c = e.target.closest(".pc[data-k]"); if (c) propHover(Number(c.dataset.k));
+});
+function propHover(k) {                 // show a half hour's summary, and outline its column
+  if (k === pp.hov) return; pp.hov = k; const G = document.getElementById("ppGrid"), R = document.getElementById("ppRead"); if (!G || !R) return;
+  for (const c of G.querySelectorAll(".pc.hov")) c.classList.remove("hov");
+  if (k >= 0) for (const c of G.querySelectorAll(`.pc[data-k="${k}"]`)) c.classList.add("hov");
+  R.innerHTML = propSlotText(k >= 0 ? k : 0);
+}
+el.propPanel.addEventListener("pointermove", e => { const c = e.target.closest(".pc[data-k]"); if (c) propHover(Number(c.dataset.k));
+  else { const b = e.target.closest("button.pl[data-b]"); if (b && pp.day) { pp.hov = -2; const R = document.getElementById("ppRead"); if (R) R.innerHTML = propBandText(pp.day.bands[Number(b.dataset.b)], pp.day.t0) + " Click to go there."; } } });
+el.propPanel.addEventListener("pointerleave", () => propHover(-1));
+el.propPanel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); propPanelHide(); document.querySelector("#propLine [data-prop24]")?.focus(); } });
+document.addEventListener("pointerdown", e => { if (!el.propPanel.hidden && !el.propPanel.contains(e.target) && !e.target.closest?.("[data-prop24]")) propPanelHide(); }, true);
+setInterval(() => { if (!document.hidden) propRender(); if (!document.hidden && !el.propPanel.hidden && pp.hov < 0) propPanelRender(); }, 60000);
 setTimeout(() => { try { propRender(); } catch (e) { console.warn("Likely bands open:", e); } }, 0);
 el.swGroupSeg.addEventListener("click", e => {
   const b = e.target.closest("button[data-grp]"); if (!b) return;
@@ -25184,7 +25401,7 @@ function closeEditor() {
 // sat in the side panel's markup, so with the side panel hidden (P) they couldn't appear at all: moved out to the page itself
 // (from 3.5) and Settings, and any other window (dialog) there: opened with the panel hidden it locked the whole page as a
 //  window does, but couldn't be seen, so nothing could be clicked, not even Panel to bring the panel back (Esc freed it)
-{ const app = document.querySelector(".app"); if (app) for (const id of ["kpad", "kbdPanel", "ovlPop", "panelMenu"]) { const e = document.getElementById(id); if (e && e.closest(".side")) app.appendChild(e); }
+{ const app = document.querySelector(".app"); if (app) for (const id of ["kpad", "kbdPanel", "propPanel", "ovlPop", "panelMenu"]) { const e = document.getElementById(id); if (e && e.closest(".side")) app.appendChild(e); }
   for (const d of document.querySelectorAll(".side dialog")) document.body.appendChild(d); }
 // (from 3.4) a click on the frequency: the keypad on a touchscreen (or with "Clicking the frequency opens the keypad" on), else the box
 el.freqWrap.addEventListener("click", e => { if (e.target === el.freqEdit) return; if (state.kpadClick || e.pointerType === "touch" || e.pointerType === "pen") kpadOpen(); else openEditor(); });
@@ -25198,9 +25415,30 @@ function kpadRender() {
   el.kpadOut.textContent = kpad.buf + (kpad.unit ? " " + kpad.unit : "");
   for (const b of el.kpad.querySelectorAll(".kpadunits button")) b.classList.toggle("on", b.dataset.k === kpad.unit);
   el.kpadPin.setAttribute("aria-pressed", state.kpadPin ? "true" : "false");
+  kpadLayout();
   el.kpadOut.dataset.ph = "now " + fmt(curFreq(), band()) + " " + unitOf(curFreq());
 }
+// (3.8) where you put it (dragged by its top bar), kept for landscape and for portrait apart, as a flip Chromebook turns
+const kpadOrient = () => innerWidth >= innerHeight ? "land" : "port";
+// (3.8) and no taller than about three-quarters of the spectrum and waterfall: scaled down where it would be, but never below
+// 80%, so the wheel and keys stay a finger's size (on a 14-inch screen it fits as it is)
+function kpadFit() {
+  el.kpad.style.zoom = ""; const sc = document.querySelector(".scope")?.getBoundingClientRect(); if (!sc) return;
+  const h = el.kpad.getBoundingClientRect().height, room = Math.max(sc.height * 0.75, 0);
+  if (h > room) el.kpad.style.zoom = Math.max(0.8, room / h).toFixed(3);
+}
 function kpadPlace() {
+  kpadFit();
+  const mine = (state.kpadPos || {})[kpadOrient()];
+  if (mine) { const k = el.kpad.getBoundingClientRect(), m = 4;
+    el.kpad.style.left = Math.round(Math.min(innerWidth - k.width - m, Math.max(m, mine.x))) + "px";
+    el.kpad.style.top = Math.round(Math.min(innerHeight - k.height - m, Math.max(m, mine.y))) + "px"; return; }
+  // (3.8: docked in the bottom right of the spectrum and waterfall: clear of the mode keys at the left, the side panel at the
+  //  right and the frequency display, in landscape and portrait alike, as a user turning the wheel on a flip Chromebook asked)
+  { const sc = document.querySelector(".scope")?.getBoundingClientRect(), k = el.kpad.getBoundingClientRect(), m = 8;
+    if (sc && sc.width > k.width + 2 * m) {
+      el.kpad.style.left = Math.round(Math.max(m, Math.min(innerWidth - k.width - m, sc.right - k.width - m))) + "px";
+      el.kpad.style.top = Math.round(Math.max(m, Math.min(innerHeight - k.height - m, sc.bottom - k.height - m))) + "px"; return; } }
   // (above the whole console box, so nothing of it is covered; right-aligned with the frequency)
   const f = el.freqWrap.getBoundingClientRect(), box = (el.freqWrap.closest(".readout") || el.freqWrap).getBoundingClientRect();
   const r = { right: f.right, top: box.top, bottom: box.bottom }, k = el.kpad.getBoundingClientRect(), m = 8, vw = innerWidth, vh = innerHeight;
@@ -25211,10 +25449,16 @@ function kpadPlace() {
 function kpadOpen() {
   if (pausedBlock()) return;
   if (kpadIsOpen()) { kpadClose(); return; }
-  closeEditor(); kpad.buf = ""; kpad.unit = null; kpadRender(); el.kpad.hidden = false; kpadPlace();
-  el.kpadBtn.setAttribute("aria-expanded", "true");
+  closeEditor(); kpad.buf = ""; kpad.unit = null; kpadRender(); el.kpad.hidden = false; kpadLayout(); kpadPlace();
+  el.kpadBtn.setAttribute("aria-expanded", "true"); state.kpadOpen = true; saveState();
 }
-function kpadClose() { el.kpad.hidden = true; el.kpadBtn.setAttribute("aria-expanded", "false"); el.kpadOut.classList.remove("bad"); }
+function kpadClose() { el.kpad.hidden = true; el.kpadBtn.setAttribute("aria-expanded", "false"); el.kpadOut.classList.remove("bad"); state.kpadOpen = false; saveState(); }
+// (3.8) a pinned keypad left open comes back next time, once the radio is on (the pin was always kept, but the keypad stayed
+//  closed, so the pin looked forgotten). Closed with ✕, Esc or its key, it stays closed. Once a session, at the first Power on.
+function kpadRestore() {
+  if (kpadRestore.done) return; kpadRestore.done = true;
+  if (state.kpadPin && state.kpadOpen) setTimeout(() => { if (!kpadIsOpen() && !el.kpad.parentElement?.closest("[hidden]")) kpadOpen(); }, 400);
+}
 function kpadBad(msg) { el.kpadOut.classList.remove("bad"); void el.kpadOut.offsetWidth; el.kpadOut.classList.add("bad"); if (msg) setStatus(msg, true); }
 // (from 3.4: the computer's keyboard works with the keypad open just as without it: M or K marks the unit, shown on the
 //  display and lit on its key, and Enter tunes, as in the typing box. The MHz and kHz keys on the keypad tune straight away)
@@ -25224,6 +25468,15 @@ function kpadKey(k) {
   else if (k === ".") { if (!kpad.buf.includes(".")) kpad.buf = (kpad.buf || "0") + "."; }
   else if (k === "del") { if (kpad.unit) kpad.unit = null; else kpad.buf = kpad.buf.slice(0, -1); }
   else if (k === "cancel") { kpadClose(); return; }
+  // (3.8) the wheel and the number keys each shown or hidden (never both hidden), and the step for the next on the wheel
+  else if (k === "wheel") { state.kpadWheel = state.kpadWheel === false; if (state.kpadWheel === false) state.kpadKeys = true; saveStateNow(); kpadRender(); kpadPlace(); return; }
+  else if (k === "keys") { state.kpadKeys = state.kpadKeys === false; if (state.kpadKeys === false) state.kpadWheel = true; saveStateNow(); kpadRender(); kpadPlace(); return; }
+  // (3.8, Rednaz's idea for a small screen: the keys or the wheel, one at a time in the same space, ⇄ between them; with both
+  //  shown, ⇄ leaves the wheel)
+  else if (k === "swap") { const wheelOnly = state.kpadWheel !== false && state.kpadKeys === false;
+    state.kpadKeys = wheelOnly; state.kpadWheel = !wheelOnly; saveStateNow(); kpadRender(); kpadPlace(); return; }
+  else if (k === "stepcyc") { const ch = wheelChoices(), cur = wheelStep(), nx = ch[(ch.indexOf(cur) + 1) % ch.length] ?? cur;
+    (state.wheelSteps ||= {})[wheelKey()] = nx; saveStateNow(); kpadLayout(); setStatus("Tuning wheel: ±" + stepShort(nx) + " a click (the Step keys keep ±" + stepShort(stepNow()) + ")"); return; }
   // (from 3.4) pinned, the keypad stays open after tuning, cleared for the next frequency; remembered
   else if (k === "pin") { state.kpadPin = !state.kpadPin; saveStateNow(); setStatus(state.kpadPin ? "Keypad pinned: it stays open after tuning (Esc or Cancel closes it)" : "Keypad unpinned: it closes after tuning"); }
   else if (k === "unitM" || k === "unitK") { if (!kpad.buf) { kpadBad("Type a frequency first, then M or K"); return; } kpad.unit = k === "unitM" ? "MHz" : "kHz"; }
@@ -25232,7 +25485,9 @@ function kpadKey(k) {
     if (!kpad.buf || !Number.isFinite(v) || v <= 0) { kpadBad("Type a frequency first, then MHz or kHz"); return; }
     const u = k === "auto" ? kpad.unit : k;
     const hz = u === "MHz" ? v * 1e6 : u === "kHz" ? v * 1e3 : parseFreq(kpad.buf);
-    if (hz !== null && jumpTo(hz)) { if (state.kpadPin) { kpad.buf = ""; kpad.unit = null; setTimeout(kpadRender, 50); kpadRender(); } else kpadClose(); return; }
+    // (3.8: the keys alone shown: after a frequency, the wheel in their place, the keypad kept open, to fine-tune from there)
+    if (hz !== null && jumpTo(hz)) { if (state.kpadKeys !== false && state.kpadWheel === false) { kpad.buf = ""; kpad.unit = null; state.kpadKeys = false; state.kpadWheel = true; saveStateNow(); kpadRender(); kpadPlace(); setStatus("Tuned: the wheel to fine-tune (⇄ for the keys again)"); return; }
+      if (state.kpadPin) { kpad.buf = ""; kpad.unit = null; setTimeout(kpadRender, 50); kpadRender(); } else kpadClose(); return; }
     kpadBad(); return;                                                        // (jumpTo said why: out of range)
   }
   kpadRender();
@@ -25251,7 +25506,121 @@ document.addEventListener("keydown", e => {
   e.preventDefault(); e.stopImmediatePropagation(); kpadKey(key);
 }, true);
 document.addEventListener("pointerdown", e => { if (kpadIsOpen() && !state.kpadPin && !el.kpad.contains(e.target) && !el.kpadBtn.contains(e.target) && !el.freqWrap.contains(e.target)) kpadClose(); }, true);
-addEventListener("resize", () => { if (kpadIsOpen()) kpadPlace(); });
+addEventListener("resize", () => { if (kpadIsOpen()) { kpadLayout(); kpadPlace(); } });
+// ---- (3.8) the tuning wheel: turned with a finger on a touchscreen (a flip Chromebook or a tablet), or with the mouse or its
+// wheel. A click every 15 degrees, 24 a turn, each a step up (clockwise) or down, as the Step keys and the arrow keys do: the
+// same step (shown under it, tap for the next) and the same stop at the band's ends. Spun fast, a click can count for more
+// (off in Settings). Its angle is read from where the finger is round its centre, so a turn anywhere on it works
+function kpadLayout() {
+  const w = state.kpadWheel !== false, n = state.kpadKeys !== false || !w;
+  $("kpadWheel").hidden = !w; $("kpadNum").hidden = !n;
+  $("kpadWheelBtn").setAttribute("aria-pressed", w ? "true" : "false"); $("kpadKeysBtn").setAttribute("aria-pressed", n ? "true" : "false");
+  el.kpad.classList.toggle("stack", w && n && innerWidth < 520);              // (a window too narrow for them side by side: the wheel under the keys)
+  // (one at a time: the box as big as the bigger of the two, measured once with both shown, so ⇄ doesn't change its size)
+  const body = el.kpad.querySelector(".kpadbody"), single = w !== n; el.kpad.classList.toggle("single", single);
+  if (single) {
+    if (!kpadLayout.size && !el.kpad.hidden) { const a = $("kpadNum"), b = $("kpadWheel"), ah = a.hidden, bh = b.hidden; a.hidden = b.hidden = false;
+      kpadLayout.size = { w: Math.max(a.offsetWidth, b.offsetWidth), h: Math.max(a.offsetHeight, b.offsetHeight) }; a.hidden = ah; b.hidden = bh; }
+    const z = kpadLayout.size; body.style.minWidth = z ? z.w + "px" : ""; body.style.minHeight = z ? z.h + "px" : "";
+  } else { body.style.minWidth = body.style.minHeight = ""; }
+  $("kpadStep").textContent = "◎ ±" + stepShort(wheelStep());
+}
+// (3.8) the wheel's own step, for each band and mode, finer than the Step keys' where theirs is coarse: 50 kHz on FM and 1 kHz on
+// medium, long and short wave (a finger turns quickly: a user found FM's 100 kHz and short wave's 5 kHz too coarse on it). The
+// band's own step (the Step keys, the arrow keys, Seek, the region's 9 or 10 kHz on medium wave) is left as it is. Where the band's
+// step is already finer (SSB's 100 Hz, say), the wheel uses that. Its Step key goes through the choices and keeps yours
+function wheelKey() { return state.band + ":" + state.modes[state.band]; }      // (a declaration: the first render, before this line runs, uses it)
+function wheelChoices() {
+  const d = { FM: 50e3, MW: 1e3, LW: 1e3, SW: 1e3 }[state.band];
+  return [...new Set([...stepChoices(), ...(d ? [d] : [])])].sort((a, b) => a - b);
+}
+function wheelStep() {
+  const ch = wheelChoices(), mine = (state.wheelSteps || {})[wheelKey()];
+  if (mine && ch.includes(mine)) return mine;
+  const d = { FM: 50e3, MW: 1e3, LW: 1e3, SW: 1e3 }[state.band], st = stepNow();
+  return d && st > d ? d : st;
+}
+var tw = { on: false, a: 0, acc: 0, rot: 0, t: 0, v: 0, pend: 0, raf: 0, wacc: 0, edgeSaid: 0, lastF: null, lastBand: "" };   // (var: render, which may run before this line, looks at it)
+// (3.8) the knob turns by itself when the frequency moves another way (the Step keys, the arrow keys, Seek, a click on the
+// waterfall): a click for each of the wheel's steps moved, as if it had been turned. A big jump (a memory, another band, a
+// typed frequency) gives one turn at most, its way. Turned by a finger, it has already moved: nothing more
+function twFollow() {
+  if (!tw) return;
+  const f = curFreq(), b = state.band;
+  if (tw.lastF === null || tw.lastBand !== b) { const jump = tw.lastF !== null && f !== tw.lastF; const dir = Math.sign(f - (tw.lastF ?? f));
+    tw.lastF = f; tw.lastBand = b; if (jump && dir) { tw.rot += dir * 360; twDraw(); } return; }
+  const d = f - tw.lastF; if (!d) return; tw.lastF = f;
+  if (tw.on || tw.self) return;
+  const clicks = d / wheelStep(); tw.rot += Math.sign(clicks) * Math.min(Math.abs(clicks), 24) * 15; twDraw();
+}
+function twAngle(e) { const r = $("tuneWheel").getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+  return { a: Math.atan2(y, x) * 180 / Math.PI, d: Math.hypot(x, y) }; }
+function twDraw() { $("twKnob").style.transform = `rotate(${tw.rot.toFixed(1)}deg)`; }
+function twClick(dir, n) {
+  tw.pend += dir * n;
+  const w = $("tuneWheel"); w.classList.add("tick"); clearTimeout(tw.tk); tw.tk = setTimeout(() => w.classList.remove("tick"), 60);
+  try { if (tw.touch && navigator.vibrate) navigator.vibrate(4); } catch { }
+  if (!tw.raf) tw.raf = requestAnimationFrame(twApply);                       // (the clicks of one frame tuned as one: a fast spin doesn't retune 50 times a second)
+}
+function twApply() {
+  tw.raf = 0; const n = tw.pend; tw.pend = 0; if (!n || pausedBlock()) return;
+  cancelSeek();
+  const dir = Math.sign(n), st = wheelStep(), span = tuneSpan(), f0 = curFreq(); let f = f0;
+  for (let i = 0; i < Math.abs(n); i++) { const g = nextChannel(f, dir, st, span, false); if (g === f || (dir > 0 ? g < f : g > f)) break; f = g; }
+  if (f === f0) { if (performance.now() - tw.edgeSaid > 1500) { tw.edgeSaid = performance.now(); setStatus(dir > 0 ? "Top of the band" : "Bottom of the band"); } return; }
+  tw.self = true; try { tune(f); twFollow(); } finally { tw.self = false; }
+  $("tuneWheel").setAttribute("aria-valuetext", fmt(f, band()) + " " + unitOf(f));
+  if (kpadIsOpen()) kpadRender();
+}
+{ const w = $("tuneWheel"), DET = 15;
+  w.addEventListener("pointerdown", e => {
+    if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+    if (pausedBlock()) return;
+    const p = twAngle(e); tw.on = true; tw.a = p.a; tw.t = performance.now(); tw.v = 0; tw.acc = 0; tw.touch = e.pointerType === "touch";
+    try { w.setPointerCapture(e.pointerId); } catch { } w.classList.add("turning");
+  });
+  w.addEventListener("pointermove", e => {
+    if (!tw.on) return;
+    const p = twAngle(e); if (p.d < 14) return;                                 // (right at the centre the angle jumps about: wait for the finger to leave it)
+    let d = p.a - tw.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+    tw.a = p.a; tw.rot += d; twDraw();
+    const now = performance.now(), dt = Math.max(1, now - tw.t); tw.t = now;
+    tw.v = 0.7 * tw.v + 0.3 * (Math.abs(d) / dt * 1000);                        // (degrees a second, smoothed)
+    tw.acc += d;
+    const mult = state.wheelFast === false ? 1 : tw.v > 1100 ? 10 : tw.v > 700 ? 4 : tw.v > 420 ? 2 : 1;
+    while (tw.acc >= DET) { tw.acc -= DET; twClick(+1, mult); }
+    while (tw.acc <= -DET) { tw.acc += DET; twClick(-1, mult); }
+  });
+  const up = e => { if (!tw.on) return; tw.on = false; w.classList.remove("turning"); try { w.releasePointerCapture(e.pointerId); } catch { } };
+  w.addEventListener("pointerup", up); w.addEventListener("pointercancel", up); w.addEventListener("lostpointercapture", up);
+  // (a mouse's wheel, or a touchpad's two fingers, over it: a click a notch; up is clockwise, a step up)
+  w.addEventListener("wheel", e => {
+    e.preventDefault(); e.stopPropagation(); if (pausedBlock()) return;
+    tw.wacc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    while (Math.abs(tw.wacc) >= 50) { const dir = tw.wacc < 0 ? +1 : -1; tw.wacc += dir * 50; tw.rot += dir * DET; twDraw(); twClick(dir, 1); }
+  }, { passive: false });
+}
+// (the keypad's top bar: drag it anywhere, kept for this orientation; a double-tap puts it back where it opens by itself)
+{ const h = $("kpadHead"); let drag = null, lastTap = 0;
+  h.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || e.button > 0) return;
+    const now = performance.now();
+    if (now - lastTap < 350) { lastTap = 0; const o = kpadOrient(); if (state.kpadPos) delete state.kpadPos[o]; saveStateNow(); kpadPlace(); setStatus("Keypad back in its own place"); return; }
+    lastTap = now;
+    const r = el.kpad.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, moved: false };
+    try { h.setPointerCapture(e.pointerId); } catch { }
+  });
+  h.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return; drag.moved = true;
+    const k = el.kpad.getBoundingClientRect(), m = 4;
+    const x = Math.min(innerWidth - k.width - m, Math.max(m, e.clientX - drag.dx)), y = Math.min(innerHeight - k.height - m, Math.max(m, e.clientY - drag.dy));
+    el.kpad.style.left = Math.round(x) + "px"; el.kpad.style.top = Math.round(y) + "px";
+  });
+  const end = e => { if (!drag) return; if (drag.moved) { const r = el.kpad.getBoundingClientRect(); (state.kpadPos ||= {})[kpadOrient()] = { x: Math.round(r.left), y: Math.round(r.top) }; saveStateNow(); }
+    drag = null; try { h.releasePointerCapture(e.pointerId); } catch { } };
+  h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+}
+{ const c = document.getElementById("wheelFastChk"); if (c) c.onchange = e => { state.wheelFast = e.target.checked; saveStateNow(); setStatus(e.target.checked ? "Tuning wheel: a fast spin moves further" : "Tuning wheel: always one step a click"); }; }
 el.kpadChk.onchange = e => { state.kpadClick = e.target.checked; saveStateNow(); setStatus(state.kpadClick ? "Clicking the frequency now opens the keypad" : "Clicking the frequency now opens a box to type in"); };
 el.freqWrap.addEventListener("keydown", e => {
   if (e.target === el.freqEdit) return;
@@ -25296,6 +25665,7 @@ const KBD = [
     [["←", "→"], "Step down / up (the band's step)"],
     [["Shift", "←", "→"], "Seek down / up to the next signal"],
     [["PgUp", "PgDn"], "Next / previous band in the list you're in"],
+    [["S", "Shift+S"], "Next / previous tuning step"],
     [["0–9"], "Type a frequency, from anywhere (the number pad too); Enter to go, Esc to cancel"],
     [["Z"], "Zero-beat (CW, PSK, Hell)"],
   ]],
@@ -25398,22 +25768,27 @@ if (window.__sdrDemo && new URLSearchParams(location.search).has("selftest")) {
   kbdHtmlInto(p);
   const n = document.createElement("div"); n.className = "kbdnote"; n.textContent = "When a slider, list or menu is selected, the arrow keys work on it instead. Nothing happens while you type in a box."; p.append(n); }
 // open on hover (after a moment, so passing the mouse over it doesn't flash it) or on click, which pins it open
-const kbd = { pinned: false, timer: 0 };
+const kbd = { pinned: false, timer: 0, fadeT: 0 };
+const kbdDim = document.createElement("div"); kbdDim.className = "popdim"; kbdDim.setAttribute("aria-hidden", "true"); el.kbdPanel.before(kbdDim);
+function kbdShut() { return el.kbdPanel.hidden || el.kbdPanel.classList.contains("fade"); }   // (closed, or fading out)
 function kbdShow(pin) {
   const p = el.kbdPanel, b = el.kbdBtn;
   clearTimeout(kbd.timer); if (pin !== undefined) kbd.pinned = pin;
-  if (!p.hidden) return;
-  p.hidden = false; b.setAttribute("aria-expanded", "true");
+  clearTimeout(kbd.fadeT); kbdDim.classList.add("on");
+  if (!p.hidden) { if (p.classList.contains("fade")) { p.classList.remove("fade"); b.setAttribute("aria-expanded", "true"); } return; }
+  p.classList.remove("fade"); p.hidden = false; b.setAttribute("aria-expanded", "true");
   const r = b.getBoundingClientRect(), w = p.offsetWidth;
   p.style.top = `${Math.round(r.bottom + 8)}px`;
   p.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w)))}px`;
 }
-function kbdHide() { clearTimeout(kbd.timer); kbd.pinned = false; el.kbdPanel.hidden = true; el.kbdBtn.setAttribute("aria-expanded", "false"); }
-el.kbdBtn.addEventListener("click", e => { e.stopPropagation(); if (!el.kbdPanel.hidden && kbd.pinned) kbdHide(); else kbdShow(true); });
+function kbdHide() { clearTimeout(kbd.timer); kbd.pinned = false; el.kbdBtn.setAttribute("aria-expanded", "false"); kbdDim.classList.remove("on");
+  const p = el.kbdPanel; if (p.hidden || p.classList.contains("fade")) return;
+  p.classList.add("fade"); clearTimeout(kbd.fadeT); kbd.fadeT = setTimeout(() => { p.hidden = true; p.classList.remove("fade"); }, 200); }
+el.kbdBtn.addEventListener("click", e => { e.stopPropagation(); if (!kbdShut() && kbd.pinned) kbdHide(); else kbdShow(true); });
 el.kbdBtn.addEventListener("mouseenter", () => { clearTimeout(kbd.timer); kbd.timer = setTimeout(() => kbdShow(), 350); });
 for (const t of [el.kbdBtn, el.kbdPanel]) t.addEventListener("mouseleave", () => { clearTimeout(kbd.timer); if (!kbd.pinned) kbd.timer = setTimeout(() => { if (!kbd.pinned && !el.kbdPanel.matches(":hover") && !el.kbdBtn.matches(":hover")) kbdHide(); }, 250); });
 el.kbdPanel.addEventListener("mouseenter", () => clearTimeout(kbd.timer));
-document.addEventListener("pointerdown", e => { if (!el.kbdPanel.hidden && !el.kbdPanel.contains(e.target) && !el.kbdBtn.contains(e.target)) kbdHide(); }, true);
+document.addEventListener("pointerdown", e => { if (!kbdShut() && !el.kbdPanel.contains(e.target) && !el.kbdBtn.contains(e.target)) kbdHide(); }, true);
 addEventListener("resize", () => kbdHide());
 // PgUp / PgDn: the next band in the list you're in, in frequency order (broadcast: MW, 120 m … 11 m, FM;
 // ham, airband and the mystery stations: their own lists), wrapping round at the ends
@@ -25472,13 +25847,16 @@ const fsBtn = document.getElementById("fsBtn");
 }
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    if (!el.kbdPanel.hidden) { kbdHide(); el.kbdBtn.focus(); return; }
+    if (!kbdShut()) { kbdHide(); el.kbdBtn.focus(); return; }
     if (!el.panelMenu.hidden) { closePanelMenu(); return; }
     if (!el.ovlPop.hidden) { el.ovlPop.hidden = true; return; }
   }
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || typingIn(e.target)) return;
   const k = e.key;
-  if (k === "k" || k === "K") { e.preventDefault(); el.kbdPanel.hidden ? kbdShow(true) : kbdHide(); return; }
+  if (k === "k" || k === "K") { e.preventDefault(); kbdShut() ? kbdShow(true) : kbdHide(); return; }
+  // (3.8, a user's request for a programmable keypad) S: the next tuning step, Shift+S the one before, as a click on the badge
+  if (k === "s" || k === "S") { e.preventDefault(); const c = stepChoices(), i = c.indexOf(stepNow()), st = c[(i + (e.shiftKey ? c.length - 1 : 1)) % c.length];
+    setStep(st); setStatus(`Tuning step ±${stepShort(st)} (S: next, Shift+S: back)`); return; }
   if ((k === "f" || k === "F") && !fsBtn.hidden) { e.preventDefault(); fsBtn.click(); return; }
   // (from 3.3) P: the side panel; C: the console, full or slim. Only where the layout has them (not on a phone)
   if (k === "p" || k === "P") { const b = document.getElementById("sideBtn"); if (b && b.offsetParent !== null) { e.preventDefault(); b.click(); } return; }
@@ -25604,7 +25982,7 @@ if (!el.muteSel.value) el.muteSel.value = "0.25";
 el.muteSel.onchange = e => { state.retuneMute = Number(e.target.value); state.retuneMuteChosen = true; saveStateNow(); };
 el.recFmt.value = state.recFormat === "wav" ? "wav" : "mp3";
 el.recFmt.onchange = e => { state.recFormat = e.target.value; saveStateNow(); };
-el.floorSlider.value = state.wfFloor; el.scrollSel.value = state.scroll; el.wheelRevChk.checked = !!state.wheelReverse; el.kpadChk.checked = !!state.kpadClick; el.faxAutoChk.checked = !!state.faxAutoSave; el.dcChk.checked = state.dcBlock;
+el.floorSlider.value = state.wfFloor; el.scrollSel.value = state.scroll; el.wheelRevChk.checked = !!state.wheelReverse; el.kpadChk.checked = !!state.kpadClick; { const c = document.getElementById("wheelFastChk"); if (c) c.checked = state.wheelFast !== false; } el.faxAutoChk.checked = !!state.faxAutoSave; el.dcChk.checked = state.dcBlock;
 el.dcChk.onchange = e => { state.dcBlock = e.target.checked; saveStateNow(); };
 retune(curFreq());
 render(); renderLevels(); renderPower(); renderMems(); renderCal();
