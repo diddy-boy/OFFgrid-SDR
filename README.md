@@ -16,7 +16,7 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 A tuning wheel for touchscreens, the next 24 hours of band openings, and smoother windows.
 
 - **A tuning wheel** on the keypad (the key at the left of the frequency), for a touchscreen: a flip Chromebook, a tablet or a Raspberry Pi's touchscreen. Turn it with a finger a click at a time, or spin it: the faster it turns, the bigger the jump, handy for scanning short wave. It has its own finer step, shown as **◎ ±50k** under it (50 kHz on FM, 1 kHz on medium and short wave), while the Step keys keep the band's step. The keypad's top bar has **123** (the number keys), **◎** (the wheel) and **⇄**, which swaps the two in the same space; type a frequency with the keys alone and the wheel takes their place to fine-tune. The wheel turns by itself as you tune any other way, and the keypad docks at the bottom right of the waterfall, sized to fit an 11-inch screen. Shaped by Rednaz's ideas and testing.
-![Tuning Dial](screenshots/tuning-dial.png)
+![Tuning Dial](screenshots/tuning-dial.jpg)
 
 - **The next 24 hours of band openings:** **Next 24 h ▸** on the "Likely bands open" line (the Ham tab, or SW → Broadcast) opens a chart of every shortwave band, half hour by half hour, green where it's likely open and amber where it's possible, under a strip for the sun where you are. Point at a column for that half hour, or at a band for its best times; click a band to go there. UTC or local time. Like the line, it works entirely offline, from your computer's clock, your locator and the predicted sunspot cycle: a guide, not a forecast.
 - **S** and **Shift+S** step through the tuning steps, for a programmable keypad.
