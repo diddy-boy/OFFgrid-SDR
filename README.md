@@ -9,6 +9,7 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 
 
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
+![OFFgrid-SDR minimal viewl](screenshots/minimal.jpg)
 
 ## What's new in 3.8
 
