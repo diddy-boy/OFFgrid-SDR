@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OFFgrid-SDR</title>
-<meta name="offgrid-version" content="3.8"><meta name="offgrid-date" content="2026-12-27"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
+<meta name="offgrid-version" content="3.8.1"><meta name="offgrid-date" content="2026-12-28"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a18'/%3E%3Cg fill='none' stroke='%23ffb000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 25 23 58M32 25 41 58M26.5 45h11M25 52h14'/%3E%3Cpath d='M24.5 13.5a10.5 10.5 0 0 0 0 15M39.5 13.5a10.5 10.5 0 0 1 0 15' opacity='.85'/%3E%3Cpath d='M17.5 7a20 20 0 0 0 0 28M46.5 7a20 20 0 0 1 0 28' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='32' cy='21' r='4.5' fill='%23ffb000'/%3E%3C/svg%3E">
 <!-- Fully self-contained: fonts (IBM Plex, Barlow, Share Tech Mono: SIL OFL 1.1), radio libraries (Apache 2.0), FT8 (MIT), RNNoise (BSD / Apache 2.0), LAME (LGPL), FAAD2 (GPL 2 or later), libxaac (Apache 2.0) and pl_mpeg's MP2 decoder (MIT) are embedded below. No network access needed. -->
 <style>
@@ -842,7 +842,7 @@
   /* (3.8) the next 24 hours: a chart of the same offline guide, half hour by half hour */
   .propline .pp24{font:inherit; font-size:.78rem; margin-left:6px; padding:1px 7px; border-radius:4px; border:1px solid var(--edge); background:var(--plate-hi); color:var(--ink); cursor:pointer; white-space:nowrap;}
   .proppanel[hidden]{display:none;}
-  .proppanel{position:fixed; z-index:61; left:50%; top:50%; transform:translate(-50%,-50%); width:min(660px, 96vw); max-height:92vh; overflow:auto; padding:12px 14px 10px;
+  .proppanel{position:fixed; z-index:62; left:50%; top:50%; transform:translate(-50%,-50%); width:min(660px, 96vw); max-height:92vh; overflow:auto; padding:12px 14px 10px;
              border-radius:6px; background:var(--plate-hi); border:1px solid var(--edge); box-shadow:0 14px 34px var(--shade); font-size:.84rem;}
   .pphead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
   .pphead b{font-size:.95rem;} .ppwhere{color:var(--ink-dim); font-size:.78rem; flex:1; min-width:120px;}
@@ -1027,7 +1027,9 @@
   .popdim.on{opacity:1; visibility:visible; transition:opacity .3s ease;}
   .kbdpanel{transition:opacity .2s ease, translate .2s ease;} .kbdpanel.fade{opacity:0; translate:0 -6px;}
   @starting-style{ .kbdpanel{opacity:0; translate:0 -6px;} }
-  @media (prefers-reduced-motion:reduce){ dialog#helpDlg, dialog.sudlg, dialog.setdlg, dialog#helpDlg::backdrop, dialog.sudlg::backdrop, dialog.setdlg::backdrop, .kbdpanel, .popdim{scale:none; translate:none; transition-duration:.01s !important;} }
+  .proppanel{transition:opacity .2s ease, scale .2s ease;} .proppanel.fade{opacity:0; scale:.97;}
+  @starting-style{ .proppanel{opacity:0; scale:.97;} }
+  @media (prefers-reduced-motion:reduce){ dialog#helpDlg, dialog.sudlg, dialog.setdlg, dialog#helpDlg::backdrop, dialog.sudlg::backdrop, dialog.setdlg::backdrop, .kbdpanel, .proppanel, .popdim{scale:none; translate:none; transition-duration:.01s !important;} }
   .dlghead{display:flex; align-items:center; gap:12px; padding:14px 16px 13px; border-bottom:1px solid var(--edge-hi); background:var(--plate-hi);}
   .dlghead img{border-radius:8px;}
   .dlghead h2{margin:0; font-size:1.25rem; font-weight:600; color:var(--ink); font-family:var(--ui); letter-spacing:.005em;}
@@ -2385,6 +2387,12 @@
     <div class="updrow"><a class="cwbtn" id="bugBtn" href="https://github.com/diddy-boy/OFFgrid-SDR/issues/new" target="_blank" rel="noopener">Report a problem</a>
       <span>Opens a new issue on GitHub (a free GitHub account is needed). Nothing is sent from here: say what happened, and attach a diagnostics file only if you want to.</span></div>
     <div class="updlink">Project page: <a href="https://github.com/diddy-boy/OFFgrid-SDR" target="_blank" rel="noopener">github.com/diddy-boy/OFFgrid-SDR</a> (new versions, the README and the offline guide)</div>
+    <h3>New in 3.8.1</h3>
+    <ul>
+      <li><b>Fixed: the mouse wheel could tune two or three steps a notch</b> (400 kHz for a 200 kHz step on FM). Many mice and drivers, on Linux and the Raspberry Pi especially, send a notch as several small pieces, and each counted as a whole notch. Now the pieces add up and it's a step a notch, whatever the mouse; a high-resolution mouse whose notch came in eighths, which tuned nothing, now steps too. A trackpad scrolls as before. Over the keypad's tuning wheel it's a click a notch (on Windows it had been two).</li>
+      <li><b>The 24-hour band chart</b> now dims the page behind it and puts it softly out of focus, like Help and the keyboard shortcuts, so it stands out on a large screen, and it fades in and out with them.</li>
+      <li>Thanks to Rednaz, who found both.</li>
+    </ul>
     <h3>New in 3.8</h3>
     <ul>
       <li><b>The next 24 hours of band openings:</b> on the Ham tab or SW → Broadcast, <b>Next 24 h ▸</b> at the end of the "Likely bands open" line opens a chart: a row for each shortwave band, green where it's likely open and amber where it's possible, half hour by half hour, under a strip for the sun where you are (day, dusk or dawn, night). Point at or tap a column for that half hour (the sun, the usable frequencies, the bands likely open), or at a band's name for its best times; click the name to go to the band. Times in UTC or your local time. It works offline, like the line: the same guide from your computer's date and time, your locator and the sunspot cycle as predicted for the date, so a guide rather than a forecast (asked for on GitHub).</li>
@@ -22009,6 +22017,15 @@ for (const cv of [el.specCanvas, el.wfCanvas]) {
 // A touchpad gesture always starts (and usually ends) with tiny deltas, so once one small
 // delta is seen, the whole gesture is treated as touchpad until scrolling pauses.
 let wheelAcc = 0, lastWheelAt = 0, lastStepAt = 0, touchGestureUntil = 0;
+// (3.8.1) whole notches from a mouse wheel in pixels, by wheelDeltaY (120 a notch, however many events it came as): the
+//  notches turned up (+) or down (-) by this event, with what's left of one kept for the next. null where there's no
+//  wheelDeltaY to go by (lines, or a browser without it)
+const wheelAcc120 = { v: 0, t: 0 };
+function wheelNotches(e, now, acc = wheelAcc120) {
+  const wd = e.deltaMode === 0 && e.deltaX === 0 ? (e.wheelDeltaY || 0) : 0; if (!wd) return null;
+  if (now - acc.t > 300 || Math.sign(acc.v) === -Math.sign(wd)) acc.v = 0; acc.t = now;   // (a new turn, or the other way)
+  acc.v += wd; const n = Math.trunc(acc.v / 120 + (acc.v > 0 ? 0.02 : -0.02)); acc.v -= n * 120; return n;
+}
 function isMouseWheel(e, now) {
   if (e.deltaMode !== 0) return true;                               // "lines": classic wheel
   // Best clue: Chrome gives a notched wheel whole multiples of 120 in the legacy wheelDeltaY, on
@@ -22016,6 +22033,8 @@ function isMouseWheel(e, now) {
   // acceleration), which looked like a touchpad. A trackpad's wheelDeltaY is always -3 x deltaY.
   const wd = e.wheelDeltaY || 0;
   if (e.deltaX === 0 && wd !== 0 && wd % 120 === 0 && Math.abs(wd + 3 * e.deltaY) > 0.5) return true;
+  // (3.8.1) and part of a notch, from a mouse that sends a notch as several events: not a trackpad's -3 x deltaY either
+  if (e.deltaX === 0 && wd !== 0 && Math.abs(wd + 3 * e.deltaY) > Math.max(0.5, Math.abs(wd) * 0.05) && now >= touchGestureUntil) return true;
   // Otherwise by size: a notch is vertical and at least 40 px. It needn't be a whole number:
   // Chrome on Linux and Chromebooks reports ~53.3 px per notch, scaled displays 66.7, 80...
   const small = Math.abs(e.deltaY) < 40 || e.deltaX !== 0;
@@ -22041,8 +22060,13 @@ function onScopeWheel(e) {
   if (state.scroll === "off") return;
   const now = performance.now();
   if (isMouseWheel(e, now)) {
-    if (now - lastStepAt < 35) return;                   // guard against bursts
-    lastStepAt = now; step((e.deltaY < 0 ? +1 : -1) * (state.wheelReverse ? -1 : 1)); return;
+    // (3.8.1, Rednaz's report: a notch that came as two or three wheel events (many mice and drivers, on Linux and the Pi
+    //  especially) stepped two or three times: 400 kHz for a 200 kHz step. Each event says how much of a notch it is, in
+    //  Chrome's wheelDeltaY (120 a whole notch), so these add up and a step goes with each whole notch)
+    const n = wheelNotches(e, now);
+    if (n === null) { if (now - lastStepAt < 35) return; lastStepAt = now; step((e.deltaY < 0 ? +1 : -1) * (state.wheelReverse ? -1 : 1)); return; }   // (lines: a notch an event)
+    if (!n) return;
+    lastStepAt = now; for (let k = 0; k < Math.min(4, Math.abs(n)); k++) step(Math.sign(n) * (state.wheelReverse ? -1 : 1)); return;
   }
   if (state.scroll === "mouse") { noteIgnoredScroll(now); return; }
   if (now - lastWheelAt > 250) wheelAcc = 0;             // new gesture
@@ -22799,10 +22823,16 @@ function propPanelRender() {
     + `<br>A guide, not a forecast: worked out on this computer from its date and time and your locator (the sun's height, the season and the sunspot cycle as predicted for the date), with no internet. The real conditions on a given day can differ a lot.</div>`;
   P.innerHTML = h; pp.hov = -1;
 }
-function propPanelShow() { const P = el.propPanel; P.hidden = false; propPanelRender(); P.querySelector("[data-x]")?.focus(); }
-function propPanelHide() { el.propPanel.hidden = true; }
+// (3.8.1, Rednaz's idea: the page behind dims and goes out of focus, as for Help and the shortcuts: on a big screen the chart
+//  blended into the page; it fades in and out with it)
+const ppDim = document.createElement("div"); ppDim.className = "popdim"; ppDim.setAttribute("aria-hidden", "true");
+function propShut() { const P = el.propPanel; return P.hidden || P.classList.contains("fade"); }
+function propPanelShow() { const P = el.propPanel; clearTimeout(pp.fadeT); P.classList.remove("fade"); if (!ppDim.isConnected) P.before(ppDim); ppDim.classList.add("on");
+  const was = !P.hidden; P.hidden = false; propPanelRender(); if (!was) P.querySelector("[data-x]")?.focus(); }
+function propPanelHide() { const P = el.propPanel; ppDim.classList.remove("on"); if (P.hidden || P.classList.contains("fade")) return;
+  P.classList.add("fade"); clearTimeout(pp.fadeT); pp.fadeT = setTimeout(() => { P.hidden = true; P.classList.remove("fade"); }, 200); }
 el.propPanel = document.getElementById("propPanel");
-document.getElementById("propLine")?.addEventListener("click", e => { if (e.target.closest("[data-prop24]")) { e.stopPropagation(); el.propPanel.hidden ? propPanelShow() : propPanelHide(); } });
+document.getElementById("propLine")?.addEventListener("click", e => { if (e.target.closest("[data-prop24]")) { e.stopPropagation(); propShut() ? propPanelShow() : propPanelHide(); } });
 el.propPanel.addEventListener("click", e => {
   if (e.target.closest("[data-x]")) { propPanelHide(); return; }
   const z = e.target.closest("[data-z]"); if (z) { state.propLocal = z.dataset.z === "local"; saveState(); propPanelRender(); return; }
@@ -22819,8 +22849,8 @@ el.propPanel.addEventListener("pointermove", e => { const c = e.target.closest("
   else { const b = e.target.closest("button.pl[data-b]"); if (b && pp.day) { pp.hov = -2; const R = document.getElementById("ppRead"); if (R) R.innerHTML = propBandText(pp.day.bands[Number(b.dataset.b)], pp.day.t0) + " Click to go there."; } } });
 el.propPanel.addEventListener("pointerleave", () => propHover(-1));
 el.propPanel.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); propPanelHide(); document.querySelector("#propLine [data-prop24]")?.focus(); } });
-document.addEventListener("pointerdown", e => { if (!el.propPanel.hidden && !el.propPanel.contains(e.target) && !e.target.closest?.("[data-prop24]")) propPanelHide(); }, true);
-setInterval(() => { if (!document.hidden) propRender(); if (!document.hidden && !el.propPanel.hidden && pp.hov < 0) propPanelRender(); }, 60000);
+document.addEventListener("pointerdown", e => { if (!propShut() && !el.propPanel.contains(e.target) && !e.target.closest?.("[data-prop24]")) propPanelHide(); }, true);
+setInterval(() => { if (!document.hidden) propRender(); if (!document.hidden && !propShut() && pp.hov < 0) propPanelRender(); }, 60000);
 setTimeout(() => { try { propRender(); } catch (e) { console.warn("Likely bands open:", e); } }, 0);
 el.swGroupSeg.addEventListener("click", e => {
   const b = e.target.closest("button[data-grp]"); if (!b) return;
@@ -25596,6 +25626,9 @@ function twApply() {
   // (a mouse's wheel, or a touchpad's two fingers, over it: a click a notch; up is clockwise, a step up)
   w.addEventListener("wheel", e => {
     e.preventDefault(); e.stopPropagation(); if (pausedBlock()) return;
+    // (3.8.1: a click a notch, by wheelDeltaY where there is one: by pixels, a Windows notch (100 px) made two clicks)
+    const nn = wheelNotches(e, performance.now(), tw.wn || (tw.wn = { v: 0, t: 0 }));
+    if (nn !== null) { for (let k = 0; k < Math.min(4, Math.abs(nn)); k++) { const dir = Math.sign(nn); tw.rot += dir * DET; twDraw(); twClick(dir, 1); } return; }
     tw.wacc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
     while (Math.abs(tw.wacc) >= 50) { const dir = tw.wacc < 0 ? +1 : -1; tw.wacc += dir * 50; tw.rot += dir * DET; twDraw(); twClick(dir, 1); }
   }, { passive: false });
