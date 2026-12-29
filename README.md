@@ -11,12 +11,13 @@ The operating system is irrelevant. run up on a Chromebook, Mac, Linux or Window
 ![OFFgrid-SDR on FM, with RDS and the tuning dial](screenshots/FM.png)
 ![OFFgrid-SDR minimal view](screenshots/minimal.png)
 
-## What's new in 3.8.1
+## What's new in 3.8.2
 
-A quick update with two improvements from Rednaz's testing:
+Quick updates since 3.8, from Rednaz's testing:
 
-- **The mouse wheel steps once a notch, whatever the mouse.** Many mice and drivers (on Linux and the Raspberry Pi especially) send a notch as several small pieces, and each counted as a whole notch, so a 200 kHz step could jump 400 kHz. The pieces now add up to one step a notch. A trackpad scrolls as before.
-- **The 24-hour band chart** dims and softly blurs the page behind it, like Help and the keyboard shortcuts, so it stands out on a large screen.
+- **The 24-hour band chart has a key of its own,** **24 h**, under Help and Full screen, and a shortcut, **O**, so it opens from any band, with a **SW | Ham** switch inside. It dims and softly blurs the page behind it, like Help.
+- **The mouse wheel steps once a notch, whatever the mouse.** Many mice (on Linux and the Raspberry Pi especially) send a notch as several small pieces, and each counted as a whole notch, so a 200 kHz step could jump 400 kHz.
+- **Fixed:** with the keypad showing, **M** and **K** were always MHz and kHz, so Mute and the shortcuts couldn't be reached from the keyboard; on FM the tuning wheel's fine clicks didn't show until they made 10 kHz (the display now shows 105.301 MHz); and the short-wave "Likely bands open" line showed on FM too.
 
 ## What came in 3.8
 

@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OFFgrid-SDR</title>
-<meta name="offgrid-version" content="3.8.1"><meta name="offgrid-date" content="2026-12-28"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
+<meta name="offgrid-version" content="3.8.2"><meta name="offgrid-date" content="2026-12-29"><!-- the version: change it here for a release (Check for updates reads this line from GitHub) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a18'/%3E%3Cg fill='none' stroke='%23ffb000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 25 23 58M32 25 41 58M26.5 45h11M25 52h14'/%3E%3Cpath d='M24.5 13.5a10.5 10.5 0 0 0 0 15M39.5 13.5a10.5 10.5 0 0 1 0 15' opacity='.85'/%3E%3Cpath d='M17.5 7a20 20 0 0 0 0 28M46.5 7a20 20 0 0 1 0 28' opacity='.55'/%3E%3C/g%3E%3Ccircle cx='32' cy='21' r='4.5' fill='%23ffb000'/%3E%3C/svg%3E">
 <!-- Fully self-contained: fonts (IBM Plex, Barlow, Share Tech Mono: SIL OFL 1.1), radio libraries (Apache 2.0), FT8 (MIT), RNNoise (BSD / Apache 2.0), LAME (LGPL), FAAD2 (GPL 2 or later), libxaac (Apache 2.0) and pl_mpeg's MP2 decoder (MIT) are embedded below. No network access needed. -->
 <style>
@@ -382,6 +382,7 @@
   .tb-vol output{font-family:var(--digits); color:var(--ink); min-width:2.2em; text-align:right; font-size:.86rem;}
   .tb-tools{display:grid; grid-template-columns:1fr 1fr; gap:6px; align-content:end; padding:0 14px 16px; position:relative; z-index:1;}
   .tb-tools .recbtn{grid-column:1 / -1; justify-content:center;}
+  .tb-tools .pp24btn{grid-column:1 / -1; order:9; font-size:.78rem; font-weight:600; letter-spacing:.02em;}   /* (3.8.2) under Help and Full screen */
   .tb-tools > *{width:100% !important; margin:0 !important;}
   .recbtn{display:inline-flex; align-items:center; gap:6px; height:20px; padding:0 8px; border-radius:4px;
           font:600 .74rem/1 var(--digits); letter-spacing:.06em; color:var(--ink); background:var(--plate-hi); border:1px solid var(--edge);}
@@ -1626,6 +1627,7 @@
       <button class="tb-icon" id="setBtn" title="Receiver settings" aria-label="Receiver settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="tb-icon" id="kbdBtn" title="Keyboard shortcuts (K)" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M6 12.5h.01M9 12.5h.01M12 12.5h.01M15 12.5h.01M18 12.5h.01M8 15.2h8"/></svg></button>
       <button class="helpbtn" id="helpBtn" title="Help and credits (?)" aria-label="Help and credits">?</button>
+      <button class="tb-icon pp24btn" id="propBtn" data-prop24 title="Band openings, the next 24 hours (O)" aria-label="Band openings, the next 24 hours" aria-haspopup="dialog">24 h</button>
       <button class="tb-icon" id="fsBtn" title="Full screen / kiosk mode (F)" aria-label="Toggle full screen" aria-pressed="false" hidden><svg id="fsIcoEnter" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg id="fsIcoExit" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     </div>
   </header>
@@ -2387,6 +2389,14 @@
     <div class="updrow"><a class="cwbtn" id="bugBtn" href="https://github.com/diddy-boy/OFFgrid-SDR/issues/new" target="_blank" rel="noopener">Report a problem</a>
       <span>Opens a new issue on GitHub (a free GitHub account is needed). Nothing is sent from here: say what happened, and attach a diagnostics file only if you want to.</span></div>
     <div class="updlink">Project page: <a href="https://github.com/diddy-boy/OFFgrid-SDR" target="_blank" rel="noopener">github.com/diddy-boy/OFFgrid-SDR</a> (new versions, the README and the offline guide)</div>
+    <h3>New in 3.8.2</h3>
+    <ul>
+      <li><b>The 24-hour band chart has a key of its own,</b> <b>24 h</b>, under Help and Full screen, and a shortcut, <b>O</b> (for openings), so it opens from any band. A <b>SW | Ham</b> switch in the chart picks the broadcast or the ham bands; it opens on the tab you're on, elsewhere on the last you chose. (The "Next 24 h ▸" key on the "Likely bands open" line stays.)</li>
+      <li><b>Fixed:</b> with the keypad or tuning wheel showing, <b>M</b> and <b>K</b> were always MHz and kHz, so you couldn't mute or see the shortcuts from the keyboard. Now they set the unit only while you're typing a frequency; otherwise M mutes and K shows the shortcuts, as ever.</li>
+      <li><b>Fixed:</b> on FM the display showed two decimals, so the tuning wheel's 1 kHz or 5 kHz clicks changed nothing you could see until they made 10 kHz. A frequency, or a step, finer than 10 kHz now shows the kHz too: 105.301 MHz.</li>
+      <li><b>Fixed:</b> the short-wave "Likely bands open" line also showed on FM; it's on the SW and Ham tabs alone.</li>
+      <li>Thanks again to Rednaz, who found all of these.</li>
+    </ul>
     <h3>New in 3.8.1</h3>
     <ul>
       <li><b>Fixed: the mouse wheel could tune two or three steps a notch</b> (400 kHz for a 200 kHz step on FM). Many mice and drivers, on Linux and the Raspberry Pi especially, send a notch as several small pieces, and each counted as a whole notch. Now the pieces add up and it's a step a notch, whatever the mouse; a high-resolution mouse whose notch came in eighths, which tuned nothing, now steps too. A trackpad scrolls as before. Over the keypad's tuning wheel it's a click a notch (on Windows it had been two).</li>
@@ -15191,7 +15201,7 @@ const state = {
   swBand: null, swFreqs: {}, swModes: {}, swGroup: "bc", recFormat: "mp3", volume: 70, squelch: 0, gainAuto: true, gain: 30, bandGain: {}, gainDefault: null, conv: "off", convLo: 125e6, convFine: 0, ft8ClockOff: 0, ft8ClockAt: 0, ppmBy: {}, ppmKey: "", fmPlan: "auto", fmAuto: "world", clockDropped: null, clockSrc: null, clockHist: [], clockDrift: null, setupDone: false, ppmSrc: null, clockLocal: false, myCall: "", myGrid: "", myCity: "", geoAsked: false, ft8CqOnly: false, ft8Sort: "time", ds: 2, ppm: 0, wfBufSecs: 0, autoOn: false, lowPower: false, lpNoSuggest: false, agcSpeed: "slow", specPeak: false, specAvg: false, newSig: "off", expAI: false, expAIMix: "medium", labels: [], log: [],
   logAuto: { held: true, decoders: true, rds: false, auto: false, alerts: false }, logCsvAuto: false, peakInfo: false,
   folds: { demoFold: true, bandFold: true, memFold: true, audioFold: true, setFold: false },
-  rds: true, cwDecode: true, faxAutoSave: false, wheelReverse: false, wheelReverseChosen: false, kpadClick: false, kpadPin: false, kpadOpen: false, kpadWheel: true, kpadKeys: true, wheelFast: true, kpadPos: {}, wheelSteps: {}, propLocal: false, rdsRegion: "auto", biasTee: false, retuneMute: 0.25, retuneMuteChosen: false, limiter: true, dcBlock: true, samSb: "both", sqDb: 0, meterMode: "dbfs", cal: { hf: -10, vhf: -10 }, calSet: { hf: false, vhf: false },
+  rds: true, cwDecode: true, faxAutoSave: false, wheelReverse: false, wheelReverseChosen: false, kpadClick: false, kpadPin: false, kpadOpen: false, propGrp: "bc", kpadWheel: true, kpadKeys: true, wheelFast: true, kpadPos: {}, wheelSteps: {}, propLocal: false, rdsRegion: "auto", biasTee: false, retuneMute: 0.25, retuneMuteChosen: false, limiter: true, dcBlock: true, samSb: "both", sqDb: 0, meterMode: "dbfs", cal: { hf: -10, vhf: -10 }, calSet: { hf: false, vhf: false },
   stereoMode: "stereo", amStereo: "stereo", sstvSb: "auto", sstvHand: 0, sstvLock: false, rate: 2048000, scanSel: [], wfRange: 45, wfFloor: 0, wfSpeed: 25, scroll: "mouse",
   // (from 2.5: settings added in 2.5 need a default here, or the loader above skips them and they're lost at a reload)
   autoDevice: true, v4Park10m: false, sdrcKeepsRate: 0, theme: "amber", sideHidden: false, conSlim: false, wfColours: "classic", glow: false,
@@ -20329,6 +20339,9 @@ const fmt = (hz, b, step) => {
     if (Math.round(hz) % 1000 !== 0) return (hz / 1e6).toFixed(4);
   }
   const r = Math.round(hz);
+  // (3.8.2, Rednaz's report: on FM (two decimals) the wheel's 1 kHz clicks changed nothing on the display until they made
+  //  10 kHz: a frequency, or a step, finer than 10 kHz in MHz shows the kHz too: 105.301)
+  if (b.unit === "MHz" && b.dec < 3 && (r % 10000 !== 0 || (step && step < 10000))) b = { ...b, dec: 3 };
   let extra = r % 100 !== 0 ? 2 : r % 1000 !== 0 ? 1 : 0;                        // what the frequency itself needs
   if (step) extra = Math.max(extra, step < 100 ? 2 : step < 1000 ? 1 : 0);          // at least what the step needs
   return b.unit === "kHz" ? (hz / 1e3).toFixed(extra ? extra : b.dec) : (hz / 1e6).toFixed(b.dec + (b.dec === 3 ? extra : 0)); };
@@ -20416,7 +20429,7 @@ function render() {
   if (window.__sdrDemo && el.dsBadge) el.dsBadge.classList.toggle("on", running && String(state.ds) !== "0" && (state.conv || "off") === "off" && curFreq() < 24e6);
   zoomFollowBand();                          // a different band starts at the full view
   const b = band(), f = curFreq();
-  el.freqDisplay.textContent = fmt(f, b, stepNow());
+  el.freqDisplay.textContent = fmt(f, b, kpadIsOpen() && state.kpadWheel !== false ? Math.min(stepNow(), wheelStep()) : stepNow());   // (3.8.2: the wheel's own step while it's shown)
   el.freqUnit.textContent = unitOf(f);
   const sw = state.band === "SW" && state.swBand !== null ? chipName(state.swBand) : null;
   const inIdx = state.band === "SW" && !sw ? SW_BANDS.findIndex(([, lo, hi]) => f >= lo * 1e3 && f <= hi * 1e3) : -1;
@@ -20527,7 +20540,9 @@ function render() {
   { const m = $("dabMore"), n = SW_BANDS.filter((b, i) => grpOf(i) === "dab").length;
     if (m) { m.hidden = grp !== "dab"; m.textContent = dabFold.open ? "Fewer channels ▴" : `All ${n} channels ▾`; m.setAttribute("aria-expanded", String(!!dabFold.open)); } }
   { const [short, full] = swGroupText(grp); el.chipsTitle.textContent = short; el.chipsTitle.title = full; }
-  if (typeof propRender === "function" && propRender.grp !== grp) { propRender.grp = grp; propRender(); }     // (from 2.5: likely bands open, when the group changes)
+  // (3.8.2, Rednaz's report: on FM (and MW, LW) the short-wave line showed too: it's for the SW and Ham tabs alone)
+  { const pg = view === "sw" || view === "ham" ? grp : "off";
+    if (typeof propRender === "function" && propRender.grp !== pg) { propRender.grp = pg; propRender(); } }     // (from 2.5: likely bands open, when the group changes)
 }
 // The line above the band chips: a one-line description of the group, with the fuller wording as its tooltip
 // (a function declaration, so the start-up render can use it before this point runs)
@@ -22766,7 +22781,8 @@ function propRender0() {
 const PP_SLOT = 1800000, PP_N = 48;
 function propBands(grp) {               // [[i, name, fMHz]] the HF bands of the group shown, highest first
   const out = [];
-  for (const c of el.swChips.children) { const i = Number(c.dataset.i); if (c.hidden || !(i >= 0) || grpOf(i) !== grp) continue;
+  // (3.8.2: from the bands for your region, not the keys showing: the chart opens from any tab now)
+  for (let i = 0; i < SW_BANDS.length; i++) { if (grpOf(i) !== grp || !chipForRegion(i)) continue;
     const [name, lo, hi] = SW_BANDS[i]; if (hi > 30000 || lo < 1500 || /^CB|PMR/i.test(name)) continue; out.push([i, name, (lo + hi) / 2e3]); }   // (not 2200 m or 630 m: ground wave, not this guide's sky wave)
   return out.sort((a, b) => b[2] - a[2]);
 }
@@ -22791,7 +22807,7 @@ function propBandText(b, t0) {          // "20 m: likely open 07:30–17:00 UTC;
   if (!o && !m) return `${b.name}: unlikely to be open in the next 24 hours.`;
   return `${b.name}: ${o ? `likely open ${o}${o === "all day" ? "" : ` ${z}`}` : "not clearly open"}${m ? `; possible ${m}` : ""}.`;
 }
-const pp = { day: null, hov: -1 };
+const pp = { day: null, hov: -1, grp: "bc" };
 function propSlotText(k) {              // a half hour's summary
   const d = pp.day; if (!d) return ""; const s = d.slots[k], e = s.lim.sun, open = [], maybe = [];
   for (const b of d.bands) { if (b.rates[k] === "open") open.push(b.name); else if (b.rates[k] === "maybe") maybe.push(b.name); }
@@ -22802,10 +22818,10 @@ function propSlotText(k) {              // a half hour's summary
 }
 function propPanelRender() {
   const P = el.propPanel || document.getElementById("propPanel"); if (!P || P.hidden) return;
-  const grp = propRender.grp, g = grp === "ham" ? "ham" : "bc";
+  const g = pp.grp === "ham" ? "ham" : "bc";
   const d = pp.day = propDay(Date.now(), g), nameOf = { ham: "ham", bc: "broadcast" }[g];
   const where = d.fromGrid ? `From ${String(state.myGrid).toUpperCase()}` : "From your time zone (set your locator in Settings for a better guide)";
-  let h = `<div class="pphead"><b>Next 24 hours: ${nameOf} bands</b><span class="ppwhere">${where}</span>`
+  let h = `<div class="pphead"><b>Next 24 hours</b><span class="ppzone" role="group" aria-label="Bands"><button type="button" data-g="bc" class="${g === "bc" ? "lit" : ""}" title="The shortwave broadcast bands">SW</button><button type="button" data-g="ham" class="${g === "ham" ? "lit" : ""}" title="The ham bands">Ham</button></span><span class="ppwhere">${where}</span>`
     + `<span class="ppzone" role="group" aria-label="Times in"><button type="button" data-z="utc" class="${state.propLocal ? "" : "lit"}">UTC</button><button type="button" data-z="local" class="${state.propLocal ? "lit" : ""}">Local</button></span>`
     + `<button type="button" class="ppx" data-x aria-label="Close">✕</button></div><div class="ppgrid" id="ppGrid">`;
   const midnight = k => { const t = d.t0 + k * PP_SLOT; return state.propLocal ? new Date(t).getHours() === 0 && new Date(t).getMinutes() === 0 : t % 86400000 === 0; };
@@ -22827,15 +22843,19 @@ function propPanelRender() {
 //  blended into the page; it fades in and out with it)
 const ppDim = document.createElement("div"); ppDim.className = "popdim"; ppDim.setAttribute("aria-hidden", "true");
 function propShut() { const P = el.propPanel; return P.hidden || P.classList.contains("fade"); }
-function propPanelShow() { const P = el.propPanel; clearTimeout(pp.fadeT); P.classList.remove("fade"); if (!ppDim.isConnected) P.before(ppDim); ppDim.classList.add("on");
+function propPanelShow() { const P = el.propPanel; clearTimeout(pp.fadeT);
+  if (P.hidden) pp.grp = propRender.grp === "ham" || propRender.grp === "bc" ? propRender.grp : state.propGrp === "ham" ? "ham" : "bc";   // (the tab you're on; elsewhere the last chosen)
+  P.classList.remove("fade"); if (!ppDim.isConnected) P.before(ppDim); ppDim.classList.add("on");
   const was = !P.hidden; P.hidden = false; propPanelRender(); if (!was) P.querySelector("[data-x]")?.focus(); }
 function propPanelHide() { const P = el.propPanel; ppDim.classList.remove("on"); if (P.hidden || P.classList.contains("fade")) return;
   P.classList.add("fade"); clearTimeout(pp.fadeT); pp.fadeT = setTimeout(() => { P.hidden = true; P.classList.remove("fade"); }, 200); }
 el.propPanel = document.getElementById("propPanel");
+document.getElementById("propBtn")?.addEventListener("click", e => { e.stopPropagation(); propShut() ? propPanelShow() : propPanelHide(); });
 document.getElementById("propLine")?.addEventListener("click", e => { if (e.target.closest("[data-prop24]")) { e.stopPropagation(); propShut() ? propPanelShow() : propPanelHide(); } });
 el.propPanel.addEventListener("click", e => {
   if (e.target.closest("[data-x]")) { propPanelHide(); return; }
   const z = e.target.closest("[data-z]"); if (z) { state.propLocal = z.dataset.z === "local"; saveState(); propPanelRender(); return; }
+  const gk = e.target.closest("[data-g]"); if (gk) { pp.grp = state.propGrp = gk.dataset.g; saveState(); propPanelRender(); return; }
   const b = e.target.closest("button.pl[data-i]"); if (b) { propPanelHide(); enterChip(Number(b.dataset.i)); return; }
   const c = e.target.closest(".pc[data-k]"); if (c) propHover(Number(c.dataset.k));
 });
@@ -25533,6 +25553,9 @@ document.addEventListener("keydown", e => {
   const map = { Backspace: "del", Delete: "del", Escape: "cancel", Enter: "auto", NumpadEnter: "auto", m: "unitM", M: "unitM", k: "unitK", K: "unitK" };
   const key = /^[0-9.]$/.test(k) ? k : map[k];
   if (!key) return;
+  // (3.8.2, Rednaz's report: with the keypad open, M and K were always MHz and kHz, so Mute (M) and the shortcuts (K) couldn't
+  //  be reached. They're the unit only while a number is being typed; otherwise they mute and show the shortcuts, as ever)
+  if ((key === "unitM" || key === "unitK") && !kpad.buf) return;
   e.preventDefault(); e.stopImmediatePropagation(); kpadKey(key);
 }, true);
 document.addEventListener("pointerdown", e => { if (kpadIsOpen() && !state.kpadPin && !el.kpad.contains(e.target) && !el.kpadBtn.contains(e.target) && !el.freqWrap.contains(e.target)) kpadClose(); }, true);
@@ -25699,6 +25722,7 @@ const KBD = [
     [["Shift", "←", "→"], "Seek down / up to the next signal"],
     [["PgUp", "PgDn"], "Next / previous band in the list you're in"],
     [["S", "Shift+S"], "Next / previous tuning step"],
+    [["O"], "Band openings: the next 24 hours"],
     [["0–9"], "Type a frequency, from anywhere (the number pad too); Enter to go, Esc to cancel"],
     [["Z"], "Zero-beat (CW, PSK, Hell)"],
   ]],
@@ -25928,6 +25952,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? seek(-1) : step(-1); }
   else if (e.key.toLowerCase() === "m" && running) el.muteBtn.click();
   else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) el.recBtn.click();
+  else if (e.key.toLowerCase() === "o" && !e.ctrlKey && !e.metaKey && !e.shiftKey) { propShut() ? propPanelShow() : propPanelHide(); }   // (3.8.2: band openings)
 });
 
 // ================================================================ init
